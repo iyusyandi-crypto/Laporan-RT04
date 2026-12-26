@@ -112,11 +112,11 @@
 <div class="no-print">
     <h2 class="app-title">📸 Input Kegiatan Lapangan RT 04 RW 04</h2>
     <p style="font-size:13px; color:#64748b; margin-top:0;">Ketua RT: <strong>IYUS YANDI</strong> — Kel. Citamiang Kec. Citamiang Kota Sukabumi.</p>
-
-    <div class="form-group">
-        <label>1. Tanggal Kegiatan</label>
-        <input type="date" id="inputTanggal" onchange="updatePreviewFoto()">
-    </div>
+           <div class="form-group">
+            <label>1. Tanggal Kegiatan</label>
+            <input type="date" id="inputTanggal" onchange="updatePreviewFoto()">
+            <small id="infoExif" style="display:block; color:#64748b; font-size:11px; margin-top:4px;"></small>
+        </div>
 
     <div class="form-group">
         <label>2. Inti Kegiatan & Lokasi (Cukup tulis poin singkat)</label>
@@ -341,27 +341,40 @@ async function updatePreviewFoto() {
         return;
     }
 
-    // Otomatis deteksi tanggal asli foto saat baru dipilih
+       // Otomatis deteksi tanggal dari EXIF atau Nama File Foto
     if (fileInput.dataset.lastFile !== file.name + file.lastModified) {
         fileInput.dataset.lastFile = file.name + file.lastModified;
+        const infoEl = document.getElementById('infoExif');
         try {
             let tglFoto = null;
+            let sumber = "";
             if (window.exifr) {
-                const exif = await exifr.parse(file, ['DateTimeOriginal', 'CreateDate']);
-                if (exif && (exif.DateTimeOriginal || exif.CreateDate)) {
-                    tglFoto = exif.DateTimeOriginal || exif.CreateDate;
+                const exif = await exifr.parse(file, true);
+                const rawDate = exif && (exif.DateTimeOriginal || exif.CreateDate || exif.ModifyDate);
+                if (rawDate) {
+                    tglFoto = rawDate instanceof Date ? rawDate : new Date(rawDate);
+                    sumber = "data kamera (EXIF)";
                 }
             }
-            if (!tglFoto && file.lastModified) {
-                tglFoto = new Date(file.lastModified);
+            if ((!tglFoto || isNaN(tglFoto)) && file.name) {
+                const match = file.name.match(/(202\d)[-_]?(0[1-9]|1[0-2])[-_]?(0[1-9]|[12]\d|3[01])/);
+                if (match) {
+                    tglFoto = new Date(`${match[1]}-${match[2]}-${match[3]}T00:00:00`);
+                    sumber = "nama file foto";
+                }
             }
             if (tglFoto instanceof Date && !isNaN(tglFoto)) {
                 const yyyy = tglFoto.getFullYear();
                 const mm = String(tglFoto.getMonth() + 1).padStart(2, '0');
                 const dd = String(tglFoto.getDate()).padStart(2, '0');
                 document.getElementById('inputTanggal').value = `${yyyy}-${mm}-${dd}`;
+                if (infoEl) infoEl.innerText = `✅ Tanggal otomatis terdeteksi dari ${sumber}.`;
+            } else {
+                if (infoEl) infoEl.innerText = `ℹ️ Data tanggal foto dihapus sistem HP, silakan pilih tanggal manual di atas.`;
             }
-        } catch (err) {}
+        } catch (err) {
+            if (infoEl) infoEl.innerText = `ℹ️ Silakan pilih tanggal kegiatan secara manual di atas.`;
+        }
     }
 
     const tanggal = document.getElementById('inputTanggal').value;
