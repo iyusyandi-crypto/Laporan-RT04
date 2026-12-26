@@ -105,6 +105,7 @@
             }
         }
     </style>
+    <script src="https://cdn.jsdelivr.net/npm/exifr/dist/lite.umd.js"></script>
 </head>
 <body>
 
@@ -331,17 +332,41 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
         const tgl = d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
         return `${hari}, ${tgl}`;
     }
+async function updatePreviewFoto() {
+    const fileInput = document.getElementById('inputFoto');
+    const file = fileInput.files[0];
+    if (!file) {
+        document.getElementById('previewBox').style.display = 'none';
+        fotoHasilEditBase64 = "";
+        return;
+    }
 
-    function updatePreviewFoto() {
-        const file = document.getElementById('inputFoto').files[0];
-        if (!file) {
-            document.getElementById('previewBox').style.display = 'none';
-            fotoHasilEditBase64 = "";
-            return;
-        }
+    // Otomatis deteksi tanggal asli foto saat baru dipilih
+    if (fileInput.dataset.lastFile !== file.name + file.lastModified) {
+        fileInput.dataset.lastFile = file.name + file.lastModified;
+        try {
+            let tglFoto = null;
+            if (window.exifr) {
+                const exif = await exifr.parse(file, ['DateTimeOriginal', 'CreateDate']);
+                if (exif && (exif.DateTimeOriginal || exif.CreateDate)) {
+                    tglFoto = exif.DateTimeOriginal || exif.CreateDate;
+                }
+            }
+            if (!tglFoto && file.lastModified) {
+                tglFoto = new Date(file.lastModified);
+            }
+            if (tglFoto instanceof Date && !isNaN(tglFoto)) {
+                const yyyy = tglFoto.getFullYear();
+                const mm = String(tglFoto.getMonth() + 1).padStart(2, '0');
+                const dd = String(tglFoto.getDate()).padStart(2, '0');
+                document.getElementById('inputTanggal').value = `${yyyy}-${mm}-${dd}`;
+            }
+        } catch (err) {}
+    }
 
-        const tanggal = document.getElementById('inputTanggal').value;
-        const judul = document.getElementById('inputJudul').value.trim() || "Dokumentasi Kegiatan RT 04 RW 04";
+    const tanggal = document.getElementById('inputTanggal').value;
+    const judul = document.getElementById('inputJudul').value.trim() || "Dokumentasi Kegiatan RT 04 RW 04";
+    const teksTanggal = formatTanggalIndo(tanggal);
         const teksTanggal = formatTanggalIndo(tanggal);
 
         const reader = new FileReader();
