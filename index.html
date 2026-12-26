@@ -380,8 +380,7 @@ async function updatePreviewFoto() {
     const tanggal = document.getElementById('inputTanggal').value;
     const judul = document.getElementById('inputJudul').value.trim() || "Dokumentasi Kegiatan RT 04 RW 04";
     const teksTanggal = formatTanggalIndo(tanggal);
-        const teksTanggal = formatTanggalIndo(tanggal);
-
+        
         const reader = new FileReader();
         reader.onload = function(e) {
             const img = new Image();
