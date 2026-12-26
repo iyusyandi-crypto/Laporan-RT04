@@ -203,7 +203,8 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
 
     document.getElementById('inputTanggal').valueAsDate = new Date();
     document.getElementById('inputKetua').value = localStorage.getItem('nama_ketua_rt04') || "IYUS YANDI";
-    document.getElementById('inputPenutup').value = localStorage.getItem('kata_penutup_rt04') || "";
+    document.getElementById('inputPenutup').value = localStorage.getItem('kata_penutup_rt04') || document.getElementById('inputPenutup').value;
+
 
     function simpanNamaKetua() {
         localStorage.setItem('nama_ketua_rt04', document.getElementById('inputKetua').value);
