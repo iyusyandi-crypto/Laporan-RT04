@@ -502,8 +502,9 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
     if (!url) return "";
     const match = url.match(/[-\w]{25,}/);
     if (url.includes("google") && match) {
+      const idFoto = match[0].replace(/^com/, "");
       const domain = "drive." + "google." + "com";
-      const path = "/thumbnail?id=" + match[0] + "&sz=w1000";
+      const path = "/thumbnail?id=" + idFoto + "&sz=w1000";
       return "https://" + domain + path;
     }
     return url;
