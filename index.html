@@ -5,22 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Laporan Kegiatan Ketua RT 04 RW 04 - Citamiang</title>
   <style>
-    /* Kunci Standar Kertas A4 Otomatis */
     @page {
       size: A4 portrait;
       margin: 0;
     }
-         data.push({
-        row: i + 1,
-        tanggal: rows[i][1],
-        judul: rows[i][2],
-        uraian: rows[i][3],
-        foto: rows[i][4],
-        triwulan: rows[i][5]
-      });
-  
     body { font-family: 'Times New Roman', serif; background: #e2e8f0; margin: 0; padding: 15px; color: #000; }
-    .no-print { font-family: 'Segoe UI', sans-serif; max-width: 700px; margin: 0 auto 20px auto; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    .no-print { font-family: 'Segoe UI', sans-serif; max-width: 720px; margin: 0 auto 20px auto; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
     h2.app-title { margin: 0 0 5px 0; color: #1e3a8a; font-size: 20px; }
     .form-group { margin-bottom: 12px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -31,13 +21,19 @@
     button:hover { background: #1d4ed8; }
     .btn-ai { background: #0d9488; font-size: 13px; padding: 8px 12px; }
     .btn-print { background: #15803d; }
+    .btn-edit-mode { background: #d97706; }
+    .btn-batal { background: #64748b; }
+    .btn-aksi-kecil { font-family: 'Segoe UI', sans-serif; font-size: 11px; padding: 4px 8px; border-radius: 5px; margin: 2px; }
+    .btn-ubah { background: #eab308; color: #000; }
+    .btn-hapus { background: #dc2626; color: #fff; }
     .toolbar { display: flex; gap: 10px; align-items: center; justify-content: space-between; background: #f1f5f9; padding: 12px; border-radius: 8px; margin-top: 15px; flex-wrap: wrap; }
     .preview-box { margin-top: 10px; text-align: center; display: none; background: #f8fafc; padding: 10px; border-radius: 8px; border: 1px dashed #94a3b8; }
     .preview-box img { max-width: 100%; max-height: 260px; border-radius: 6px; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
     .ttd-setting { background: #f8fafc; border: 1px solid #cbd5e1; padding: 12px; border-radius: 8px; margin-bottom: 12px; }
     .status-cloud { font-size: 12px; color: #0f766e; font-weight: 600; margin-top: 6px; }
+    .banner-edit { display: none; background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; padding: 10px; border-radius: 8px; font-size: 13px; font-weight: 600; margin-bottom: 12px; }
 
-    /* Dimensi Halaman A4 Presisi (210mm x 297mm) */
+    /* Dimensi Halaman A4 Presisi */
     .page {
       background: #fff;
       width: 210mm;
@@ -80,13 +76,13 @@
     td.col-foto { width: 205px; text-align: center; padding: 4px; }
     td.col-foto img { width: 200px; height: 150px; object-fit: cover; display: block; margin: auto; }
 
-    /* Kata Penutup & Area Tanda Tangan + Cap */
+    /* Kata Penutup & Posisi Tanda Tangan + Cap Lurus Berdampingan */
     .penutup-title { text-align: center; font-size: 16pt; font-weight: bold; margin-bottom: 22px; }
     .penutup-body p { text-align: justify; text-indent: 35px; line-height: 1.6; font-size: 12pt; margin-bottom: 14px; }
-    .ttd-box { float: right; text-align: center; margin-top: 25px; width: 260px; font-size: 12pt; position: relative; }
-    .ttd-visual { position: relative; height: 85px; margin: 5px auto; display: flex; justify-content: center; align-items: center; }
-    .img-ttd { max-height: 75px; max-width: 160px; position: relative; z-index: 1; mix-blend-mode: multiply; }
-    .img-cap { max-height: 62px; max-width: 175px; position: absolute; left: 10px; top: 10px; z-index: 2; transform: rotate(-4deg); mix-blend-mode: multiply; opacity: 0.9; }
+    .ttd-box { float: right; text-align: center; margin-top: 25px; width: 270px; font-size: 12pt; position: relative; }
+    .ttd-visual { position: relative; height: 90px; margin: 5px auto; display: flex; justify-content: center; align-items: center; width: 100%; }
+    .img-cap { max-height: 68px; max-width: 175px; position: absolute; left: 5px; top: 10px; z-index: 2; transform: rotate(0deg); mix-blend-mode: multiply; opacity: 0.92; }
+    .img-ttd { max-height: 82px; max-width: 165px; position: absolute; right: 5px; top: 5px; z-index: 1; mix-blend-mode: multiply; }
 
     @media print {
       html, body {
@@ -97,7 +93,7 @@
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
-      .no-print { display: none !important; }
+      .no-print, .aksi-layar { display: none !important; }
       .page {
         width: 210mm;
         min-height: 297mm;
@@ -114,47 +110,66 @@
     }
   </style>
   <script>
-  const s = document.createElement('script');
-  s.src = "https://cdn.jsdelivr." + "net/npm/exifr/dist/lite.umd.js";
-  document.head.appendChild(s);
-</script>
-
+    const s = document.createElement('script');
+    s.src = "https://cdn.jsdelivr." + "net/npm/exifr/dist/lite.umd.js";
+    document.head.appendChild(s);
+  </script>
 </head>
 <body>
 
-<div class="no-print">
-  <h2 class="app-title">📸 Input Kegiatan Lapangan RT 04 RW 04</h2>
+<div class="no-print" id="panelInput">
+  <h2 class="app-title">📸 Dashboard Laporan Kegiatan RT 04 RW 04</h2>
   <p style="font-size:13px; color:#64748b; margin-top:0;">Ketua RT: <strong>IYUS YANDI</strong> — Kel. Citamiang Kec. Citamiang Kota Sukabumi.</p>
 
+  <div class="banner-edit" id="bannerEdit">
+    ✏️ MODE EDIT DATA: Ubah tanggal, pilih ulang jenis kegiatan, atau edit uraian, lalu klik Simpan Perubahan.
+  </div>
+
   <div class="form-group">
-    <label>1. Tanggal Kegiatan</label>
-    <input type="date" id="inputTanggal" onchange="updatePreviewFoto()">
+    <label>1. Tanggal Kegiatan (Menjadi acuan tanggal di banner foto & tabel)</label>
+    <input type="date" id="inputTanggal" onchange="onTanggalBerubah()">
     <small id="infoExif" style="display:block; color:#64748b; font-size:11px; margin-top:4px;"></small>
   </div>
 
   <div class="form-group">
-    <label>2. Inti Kegiatan & Lokasi (Cukup tulis poin singkat)</label>
-    <input type="text" id="inputJudul" placeholder="Contoh: Pengecekan SAB / Pendataan warga / Ke kantor casip urus KK" oninput="updatePreviewFoto()">
+    <label>2. Pilih Jenis Kegiatan Utama (Otomatis menyusun uraian resmi)</label>
+    <select id="pilihJenisKegiatan" onchange="pilihJenisOtomatis()" style="margin-bottom:8px; background:#f0fdf4; border-color:#0d9488; font-weight:600;">
+      <option value="">-- Pilih Jenis Kegiatan RT 04 RW 04 --</option>
+      <option value="Pendataan warga">1. Pendataan Warga</option>
+      <option value="Pengecekan SAB (Sarana Air Bersih)">2. Pengecekan SAB (Sarana Air Bersih)</option>
+      <option value="Kontrol lingkungan">3. Kontrol Lingkungan</option>
+      <option value="Koordinasi dengan kelurahan">4. Koordinasi dengan Kelurahan</option>
+      <option value="Pengurusan adminduk warga ke kantor Casip">5. Ke Kantor Casip (Catatan Sipil) untuk Pengurusan Adminduk Warga</option>
+      <option value="Pendampingan dan pendataan perlinsos warga">6. Perlinsos Warga</option>
+      <option value="Mengikuti kegiatan/rapat di kelurahan">7. Mengikuti Kegiatan Kelurahan / Rapat</option>
+      <option value="Penyaluran banpang (Bantuan Pangan)">8. Penyaluran Banpang (Bantuan Pangan)</option>
+      <option value="MANUAL">✍️ Lainnya (Ketik Judul Manual di Bawah)</option>
+    </select>
+
+    <input type="text" id="inputJudul" placeholder="Judul kegiatan (otomatis terisi saat memilih daftar di atas atau ketik manual)..." oninput="updatePreviewFoto()">
     <div class="btn-row">
-      <button type="button" class="btn-ai" onclick="buatUraianOtomatis()">✨ Buat Uraian Resmi Otomatis</button>
+      <button type="button" class="btn-ai" onclick="buatUraianOtomatis()">✨ Perbarui Uraian Resmi Otomatis</button>
     </div>
   </div>
 
-  <div class="form-group">
+  <div class="form-group" id="grupFoto">
     <label>3. Ambil / Pilih Foto Dokumentasi (Otomatis Diberi Banner Info)</label>
     <input type="file" id="inputFoto" accept="image/*" onchange="updatePreviewFoto()">
     <div class="preview-box" id="previewBox">
-      <div style="font-size:12px; color:#475569; margin-bottom:6px;">Hasil Edit Otomatis Foto Dokumentasi:</div>
+      <div style="font-size:12px; color:#475569; margin-bottom:6px;">Hasil Edit Otomatis Foto Dokumentasi (Tampil di Laporan):</div>
       <img id="previewImg" src="" alt="Preview Foto">
     </div>
   </div>
 
   <div class="form-group">
     <label>4. Uraian Kegiatan Lengkap (Otomatis terisi & bisa diedit)</label>
-    <textarea id="inputUraian" rows="4" placeholder="Klik tombol hijau di atas untuk menyusun paragraf formal otomatis..."></textarea>
+    <textarea id="inputUraian" rows="4" placeholder="Pilih jenis kegiatan pada menu dropdown di atas untuk menyusun paragraf otomatis..."></textarea>
   </div>
 
-  <button onclick="kirimKeGoogleSheet()" id="btnKirim" style="width:100%; margin-bottom:15px;">☁️ Simpan Kegiatan ke Google Sheets & Drive</button>
+  <div class="btn-row" style="margin-bottom:15px;">
+    <button onclick="kirimKeGoogleSheet()" id="btnKirim" style="flex:1;">☁️ Simpan Kegiatan ke Google Sheets & Drive</button>
+    <button type="button" class="btn-batal" id="btnBatalEdit" onclick="batalEdit()" style="display:none;">Batal Edit</button>
+  </div>
 
   <!-- Kolom Kata Penutup Manual & Pengaturan TTD -->
   <div class="ttd-setting">
@@ -212,10 +227,15 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
 
   let semuaData = [];
   let fotoHasilEditBase64 = "";
+  let barisSedangDiedit = null;
+  let tanggalDipilihManual = false;
   let cloudTtdUrl = localStorage.getItem('img_ttd_rt04') || "";
   let cloudCapUrl = localStorage.getItem('img_cap_rt04') || "";
 
-  document.getElementById('inputTanggal').valueAsDate = new Date();
+  const inputTglEl = document.getElementById('inputTanggal');
+  inputTglEl.valueAsDate = new Date();
+  inputTglEl.addEventListener('input', () => { tanggalDipilihManual = true; });
+
   document.getElementById('inputKetua').value = localStorage.getItem('nama_ketua_rt04') || "IYUS YANDI";
   document.getElementById('inputPenutup').value = localStorage.getItem('kata_penutup_rt04') || document.getElementById('inputPenutup').value;
 
@@ -227,6 +247,31 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
   function simpanPenutup() {
     localStorage.setItem('kata_penutup_rt04', document.getElementById('inputPenutup').value);
     renderLaporan();
+  }
+
+  function onTanggalBerubah() {
+    updatePreviewFoto();
+    if (document.getElementById('inputJudul').value.trim()) {
+      buatUraianOtomatis();
+    }
+  }
+
+  function pilihJenisOtomatis() {
+    const pilihan = document.getElementById('pilihJenisKegiatan').value;
+    const inputJudul = document.getElementById('inputJudul');
+
+    if (pilihan === "MANUAL") {
+      inputJudul.value = "";
+      inputJudul.focus();
+      updatePreviewFoto();
+      return;
+    }
+
+    if (pilihan !== "") {
+      inputJudul.value = pilihan;
+      buatUraianOtomatis();
+      updatePreviewFoto();
+    }
   }
 
   function prosesTtdCap(jenis, inputEl) {
@@ -263,14 +308,13 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
             const i = (y * canvas.width + x) * 4;
             const r = data[i], g = data[i + 1], b = data[i + 2];
             const kecerahan = (r + g + b) / 3;
-            const selisihWarna = Math.max(r, g, b) - Math.min(r, g, b);
 
-            if (kecerahan > 135 && selisihWarna < 35) {
+            if (kecerahan > 155) {
               data[i + 3] = 0;
             } else {
-              data[i] = Math.max(0, r - 30);
-              data[i + 1] = Math.max(0, g - 30);
-              data[i + 2] = Math.min(255, b + 25);
+              data[i] = Math.max(0, r - 40);
+              data[i + 1] = Math.max(0, g - 40);
+              data[i + 2] = Math.max(0, b - 20);
               if (x < minX) minX = x;
               if (x > maxX) maxX = x;
               if (y < minY) minY = y;
@@ -303,23 +347,19 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
         if (jenis === 'cap') cloudCapUrl = finalBase64;
         renderLaporan();
 
-        if (!SCRIPT_URL.includes("TEMPEL_URL")) {
-          fetch(SCRIPT_URL, {
-            method: "POST",
-            body: JSON.stringify({ action: "saveTtdCap", jenis: jenis, imageBase64: finalBase64 })
-          })
-          .then(res => res.json())
-          .then(res => {
-            if (res.status === "sukses") {
-              statusEl.innerText = `✅ ${jenis === 'ttd' ? 'Tanda tangan' : 'Cap stempel'} tersimpan permanen di Google Drive!`;
-            }
-          })
-          .catch(() => {
-            statusEl.innerText = "⚠️ Tersimpan di perangkat ini (gagal sinkron ke Google Drive).";
-          });
-        } else {
-          statusEl.innerText = "✅ Tersimpan di perangkat ini (tempel SCRIPT_URL untuk sinkron ke Google Drive).";
-        }
+        fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "saveTtdCap", jenis: jenis, imageBase64: finalBase64 })
+        })
+        .then(res => res.json())
+        .then(res => {
+          if (res.status === "sukses") {
+            statusEl.innerText = `✅ ${jenis === 'ttd' ? 'Tanda tangan' : 'Cap stempel'} tersimpan permanen di Google Drive!`;
+          }
+        })
+        .catch(() => {
+          statusEl.innerText = "⚠️ Tersimpan di perangkat ini (gagal sinkron ke Google Drive).";
+        });
       };
     };
     reader.readAsDataURL(file);
@@ -329,7 +369,7 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
     const judul = document.getElementById('inputJudul').value.trim();
     const tanggal = document.getElementById('inputTanggal').value;
     if (!judul) {
-      alert("Isi dulu poin inti kegiatannya pada kolom nomor 2.");
+      alert("Pilih jenis kegiatan pada menu dropdown di atas atau isi judul kegiatannya terlebih dahulu.");
       return;
     }
 
@@ -378,35 +418,40 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
     if (fileInput.dataset.lastFile !== file.name + file.lastModified) {
       fileInput.dataset.lastFile = file.name + file.lastModified;
       const infoEl = document.getElementById('infoExif');
-      try {
-        let tglFoto = null;
-        let sumber = "";
-        if (window.exifr) {
-          const exif = await exifr.parse(file, true);
-          const rawDate = exif && (exif.DateTimeOriginal || exif.CreateDate || exif.ModifyDate);
-          if (rawDate) {
-            tglFoto = rawDate instanceof Date ? rawDate : new Date(rawDate);
-            sumber = "data kamera (EXIF)";
+      if (tanggalDipilihManual) {
+        if (infoEl) infoEl.innerText = `✅ Menggunakan tanggal kegiatan yang sudah Anda pilih di atas.`;
+      } else {
+        try {
+          let tglFoto = null;
+          let sumber = "";
+          if (window.exifr) {
+            const exif = await exifr.parse(file, true);
+            const rawDate = exif && (exif.DateTimeOriginal || exif.CreateDate || exif.ModifyDate);
+            if (rawDate) {
+              tglFoto = rawDate instanceof Date ? rawDate : new Date(rawDate);
+              sumber = "data kamera (EXIF)";
+            }
           }
-        }
-        if ((!tglFoto || isNaN(tglFoto)) && file.name) {
-          const match = file.name.match(/(202\d)[-_]?(0[1-9]|1[0-2])[-_]?(0[1-9]|[12]\d|3[01])/);
-          if (match) {
-            tglFoto = new Date(`${match[1]}-${match[2]}-${match[3]}T00:00:00`);
-            sumber = "nama file foto";
+          if ((!tglFoto || isNaN(tglFoto)) && file.name) {
+            const match = file.name.match(/(202\d)[-_]?(0[1-9]|1[0-2])[-_]?(0[1-9]|[12]\d|3[01])/);
+            if (match) {
+              tglFoto = new Date(`${match[1]}-${match[2]}-${match[3]}T00:00:00`);
+              sumber = "nama file foto";
+            }
           }
+          if (tglFoto instanceof Date && !isNaN(tglFoto)) {
+            const yyyy = tglFoto.getFullYear();
+            const mm = String(tglFoto.getMonth() + 1).padStart(2, '0');
+            const dd = String(tglFoto.getDate()).padStart(2, '0');
+            document.getElementById('inputTanggal').value = `${yyyy}-${mm}-${dd}`;
+            if (document.getElementById('inputJudul').value.trim()) buatUraianOtomatis();
+            if (infoEl) infoEl.innerText = `✅ Tanggal otomatis terdeteksi dari ${sumber} (bisa diubah manual di atas).`;
+          } else {
+            if (infoEl) infoEl.innerText = `ℹ️ Menggunakan tanggal di kolom 1 (silakan sesuaikan jika foto dikirim belakangan).`;
+          }
+        } catch (err) {
+          if (infoEl) infoEl.innerText = `ℹ️ Menggunakan tanggal kegiatan yang tertera di kolom 1.`;
         }
-        if (tglFoto instanceof Date && !isNaN(tglFoto)) {
-          const yyyy = tglFoto.getFullYear();
-          const mm = String(tglFoto.getMonth() + 1).padStart(2, '0');
-          const dd = String(tglFoto.getDate()).padStart(2, '0');
-          document.getElementById('inputTanggal').value = `${yyyy}-${mm}-${dd}`;
-          if (infoEl) infoEl.innerText = `✅ Tanggal otomatis terdeteksi dari ${sumber}.`;
-        } else {
-          if (infoEl) infoEl.innerText = `ℹ️ Data tanggal foto dihapus sistem HP, silakan pilih tanggal manual di atas.`;
-        }
-      } catch (err) {
-        if (infoEl) infoEl.innerText = `ℹ️ Silakan pilih tanggal kegiatan secara manual di atas.`;
       }
     }
 
@@ -454,11 +499,64 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
     reader.readAsDataURL(file);
   }
 
-  function kirimKeGoogleSheet() {
-    if (SCRIPT_URL.includes("TEMPEL_URL")) {
-      alert("Harap masukkan URL Web App Google Apps Script pada kode terlebih dahulu!");
+  function mulaiEdit(indexData) {
+    const item = semuaData[indexData];
+    if (!item) return;
+
+    barisSedangDiedit = item.row;
+    tanggalDipilihManual = true;
+    document.getElementById('inputTanggal').value = item.tanggal.split('T')[0];
+    document.getElementById('pilihJenisKegiatan').value = "";
+    document.getElementById('inputJudul').value = item.judul || "";
+    document.getElementById('inputUraian').value = item.uraian || "";
+
+    document.getElementById('bannerEdit').style.display = "block";
+    document.getElementById('grupFoto').style.display = "none";
+    document.getElementById('btnBatalEdit').style.display = "inline-block";
+
+    const btn = document.getElementById('btnKirim');
+    btn.innerText = "💾 Simpan Perubahan ke Google Sheets";
+    btn.classList.add('btn-edit-mode');
+
+    document.getElementById('panelInput').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function batalEdit() {
+    barisSedangDiedit = null;
+    tanggalDipilihManual = false;
+    document.getElementById('inputTanggal').valueAsDate = new Date();
+    document.getElementById('pilihJenisKegiatan').value = "";
+    document.getElementById('inputJudul').value = "";
+    document.getElementById('inputUraian').value = "";
+    document.getElementById('bannerEdit').style.display = "none";
+    document.getElementById('grupFoto').style.display = "block";
+    document.getElementById('btnBatalEdit').style.display = "none";
+
+    const btn = document.getElementById('btnKirim');
+    btn.innerText = "☁️ Simpan Kegiatan ke Google Sheets & Drive";
+    btn.classList.remove('btn-edit-mode');
+  }
+
+  function hapusKegiatan(rowNumber) {
+    if (!rowNumber) {
+      alert("Harap perbarui Google Apps Script Anda terlebih dahulu agar fitur hapus aktif.");
       return;
     }
+    if (!confirm("Yakin ingin menghapus kegiatan ini dari laporan?")) return;
+
+    fetch(SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify({ action: "hapus", row: rowNumber })
+    })
+    .then(res => res.json())
+    .then(() => {
+      alert("🗑️ Kegiatan berhasil dihapus!");
+      ambilDataDariSheet();
+    })
+    .catch(err => alert("Gagal menghapus: " + err));
+  }
+
+  function kirimKeGoogleSheet() {
     const tanggal = document.getElementById('inputTanggal').value;
     const judul = document.getElementById('inputJudul').value.trim();
     const uraian = document.getElementById('inputUraian').value.trim();
@@ -469,15 +567,38 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
 
     const btn = document.getElementById('btnKirim');
     btn.disabled = true;
-    btn.innerText = "⏳ Mengunggah foto berlabel & data ke Google...";
 
+    if (barisSedangDiedit) {
+      btn.innerText = "⏳ Menyimpan perubahan...";
+      fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "edit", row: barisSedangDiedit, tanggal, judul, uraian })
+      })
+      .then(res => res.json())
+      .then(() => {
+        alert("✅ Perubahan berhasil disimpan ke Google Sheets!");
+        batalEdit();
+        btn.disabled = false;
+        ambilDataDariSheet();
+      })
+      .catch(err => {
+        alert("Gagal menyimpan perubahan: " + err);
+        btn.disabled = false;
+        btn.innerText = "💾 Simpan Perubahan ke Google Sheets";
+      });
+      return;
+    }
+
+    btn.innerText = "⏳ Mengunggah foto berlabel & data ke Google...";
     fetch(SCRIPT_URL, {
       method: "POST",
       body: JSON.stringify({ tanggal, judul, uraian, fotoBase64: fotoHasilEditBase64 })
     })
     .then(res => res.json())
-    .then(res => {
+    .then(() => {
       alert("✅ Berhasil tersimpan ke Google Sheets & Google Drive!");
+      tanggalDipilihManual = false;
+      document.getElementById('pilihJenisKegiatan').value = "";
       document.getElementById('inputJudul').value = "";
       document.getElementById('inputUraian').value = "";
       document.getElementById('inputFoto').value = "";
@@ -495,11 +616,13 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
   }
 
   function ambilDataDariSheet() {
-    if (SCRIPT_URL.includes("TEMPEL_URL")) return;
     fetch(SCRIPT_URL)
       .then(res => res.json())
       .then(res => {
-        semuaData = res.kegiatan || [];
+        semuaData = (res.kegiatan || []).map((item, idx) => ({
+          ...item,
+          row: item.row || (idx + 2)
+        }));
         if (res.ttd) {
           cloudTtdUrl = res.ttd;
           localStorage.setItem('img_ttd_rt04', res.ttd);
@@ -512,7 +635,7 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
       });
   }
 
-      function formatUrlDrive(url) {
+  function formatUrlDrive(url) {
     if (!url) return "";
     const match = url.match(/[-\w]{25,}/);
     if (url.includes("google") && match) {
@@ -538,7 +661,9 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
       4: { romawi: "IV", rentang: "Oktober s.d Desember", bulan: [10, 11, 12], akhir: "Desember" }
     }[tw];
 
-    const dataTw = semuaData.filter(item => {
+    const dataDenganIndex = semuaData.map((item, idx) => ({ ...item, originalIndex: idx }));
+
+    const dataTw = dataDenganIndex.filter(item => {
       const d = new Date(item.tanggal.split('T')[0] + "T00:00:00");
       return d.getFullYear() === tahun && infoTw.bulan.includes(d.getMonth() + 1);
     }).sort((a, b) => new Date(a.tanggal) - new Date(b.tanggal));
@@ -580,7 +705,13 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
           rows += `
             <tr>
               <td class="col-no">${idx + 1}</td>
-              <td class="col-tgl">${formatTanggalIndo(item.tanggal)}</td>
+              <td class="col-tgl">
+                ${formatTanggalIndo(item.tanggal)}
+                <div class="aksi-layar" style="margin-top:6px;">
+                  <button type="button" class="btn-aksi-kecil btn-ubah" onclick="mulaiEdit(${item.originalIndex})">✏️ Edit</button>
+                  <button type="button" class="btn-aksi-kecil btn-hapus" onclick="hapusKegiatan(${item.row})">🗑️ Hapus</button>
+                </div>
+              </td>
               <td class="col-uraian">${item.uraian}</td>
               <td class="col-foto">${imgTag}</td>
             </tr>`;
