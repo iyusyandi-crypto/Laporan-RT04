@@ -479,8 +479,15 @@ async function updatePreviewFoto() {
                 renderLaporan();
             });
     }
-
-    function renderLaporan() {
+function formatUrlDrive(url) {
+    if (!url) return "";
+    const match = url.match(/[-\w]{25,}/);
+    if (url.includes("google.com") && match) {
+        return `https://google.com{match[0]}&sz=w1000`;
+    }
+    return url;
+}
+   function renderLaporan() {
         const tw = parseInt(document.getElementById('pilihTriwulan').value);
         const tahun = parseInt(document.getElementById('pilihTahun').value);
         const namaKetua = document.getElementById('inputKetua').value.trim() || "IYUS YANDI";
@@ -501,7 +508,7 @@ async function updatePreviewFoto() {
 
         const fotoCover = dataTw.filter(d => d.foto).slice(0, 3);
         let fotoHtml = "";
-        fotoCover.forEach(f => { fotoHtml += `<img src="${f.foto}" alt="Dokumentasi">`; });
+        fotoCover.forEach(f => { fotoHtml += `<img src="${formatUrlDrive(f.foto)}" alt="Dokumentasi">`; });
 
         let html = `
         <div class="page cover-page">
@@ -532,7 +539,7 @@ async function updatePreviewFoto() {
                 rows = `<tr><td colspan="4" style="text-align:center; padding:20px;">Belum ada data kegiatan bulan ${namaBulan}.</td></tr>`;
             } else {
                 dataBulan.forEach((item, idx) => {
-                    const imgTag = item.foto ? `<img src="${item.foto}">` : `<i>Tidak ada foto</i>`;
+                    const imgTag = item.foto ? `<img src="${formatUrlDrive(item.foto)}">` : `<i>Tidak ada foto</i>`;
                     rows += `
                     <tr>
                         <td class="col-no">${idx + 1}</td>
