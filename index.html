@@ -47,7 +47,7 @@
       width: 210mm;
       min-height: 297mm;
       margin: 0 auto 20px auto;
-      padding: 18mm 18mm;
+      padding: 13mm 16mm;
       box-sizing: border-box;
       box-shadow: 0 0 10px rgba(0,0,0,0.15);
       position: relative;
@@ -75,17 +75,17 @@
     .cover-photos img { width: 100%; height: 112px; object-fit: cover; border: 3px solid #eab308; border-radius: 10px; box-sizing: border-box; }
     .cover-footer { background: #1e3a8a; color: #fff; padding: 12px; border-radius: 10px; font-style: italic; font-size: 15px; }
 
-    /* Halaman Laporan Bulanan */
-    .kop-bulanan { text-align: center; font-weight: bold; font-size: 14.5pt; line-height: 1.35; margin-bottom: 16px; text-transform: uppercase; }
-    table { width: 100%; border-collapse: collapse; font-size: 11.5pt; }
-    th, td { border: 1px solid #000; padding: 7px; vertical-align: middle; }
-    th { text-align: center; font-weight: bold; background: #f8fafc; }
+    /* Halaman Laporan Bulanan (Dioptimalkan agar 5 baris muat 1 lembar A4) */
+    .kop-bulanan { text-align: center; font-weight: bold; font-size: 13.5pt; line-height: 1.3; margin-bottom: 12px; text-transform: uppercase; }
+    table { width: 100%; border-collapse: collapse; font-size: 11pt; }
+    th, td { border: 1px solid #000; padding: 5px 6px; vertical-align: middle; }
+    th { text-align: center; font-weight: bold; background: #f8fafc; font-size: 10.5pt; }
     tr { page-break-inside: avoid; break-inside: avoid; }
-    td.col-no { text-align: center; width: 32px; }
-    td.col-tgl { text-align: center; width: 115px; font-weight: bold; }
-    td.col-uraian { text-align: justify; line-height: 1.4; }
-    td.col-foto { width: 205px; text-align: center; padding: 4px; }
-    td.col-foto img { width: 200px; height: 150px; object-fit: cover; display: block; margin: auto; }
+    td.col-no { text-align: center; width: 30px; }
+    td.col-tgl { text-align: center; width: 110px; font-weight: bold; font-size: 10.5pt; }
+    td.col-uraian { text-align: justify; line-height: 1.32; font-size: 10.8pt; }
+    td.col-foto { width: 175px; text-align: center; padding: 3px; }
+    td.col-foto img { width: 170px; height: 125px; object-fit: cover; display: block; margin: auto; }
 
     /* Kata Penutup & Area Tanda Tangan + Cap Ukuran Asli 6cm x 3,5cm */
     .penutup-title { text-align: center; font-size: 16pt; font-weight: bold; margin-bottom: 22px; }
@@ -109,7 +109,7 @@
         min-height: 297mm;
         box-shadow: none;
         margin: 0 !important;
-        padding: 16mm 18mm;
+        padding: 11mm 16mm;
         page-break-after: always;
         break-after: page;
       }
@@ -868,6 +868,9 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
           </div>
         </div>`;
 
+      // Bagi otomatis maksimal 5 baris per halaman A4 agar tidak meluber
+      const MAKS_BARIS_PER_HALAMAN = 5;
+
       infoTw.bulan.forEach(bln => {
         const namaBulan = new Date(tahun, bln - 1, 1).toLocaleDateString('id-ID', { month: 'long' }).toUpperCase();
         const dataBulan = dataTw.filter(item => {
@@ -875,48 +878,77 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
           return d && (d.getMonth() + 1) === bln;
         });
 
-        let rows = "";
         if (dataBulan.length === 0) {
-          rows = `<tr><td colspan="4" style="text-align:center; padding:20px;">Belum ada data kegiatan bulan ${namaBulan}.</td></tr>`;
+          html += `
+            <div class="page">
+              <div class="kop-bulanan">
+                LAPORAN KEGIATAN KETUA RT 04 RW 04<br>
+                KELURAHAN CITAMIANG<br>
+                KECAMATAN CITAMIANG KOTA SUKABUMI<br>
+                BULAN ${namaBulan} TAHUN ${tahun}
+              </div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>NO</th>
+                    <th>TANGGAL</th>
+                    <th>URAIAN KEGIATAN</th>
+                    <th>DOKUMENTASI</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td colspan="4" style="text-align:center; padding:20px;">Belum ada data kegiatan bulan ${namaBulan}.</td></tr>
+                </tbody>
+              </table>
+            </div>`;
         } else {
-          dataBulan.forEach((item, idx) => {
-            const imgTag = item.foto ? `<img referrerpolicy="no-referrer" src="${formatUrlDrive(item.foto)}">` : `<i>Tidak ada foto</i>`;
-            rows += `
-              <tr>
-                <td class="col-no">${idx + 1}</td>
-                <td class="col-tgl">
-                  ${formatTanggalIndo(item.tanggal)}
-                  <div class="aksi-layar" style="margin-top:6px;">
-                    <button type="button" class="btn-aksi-kecil btn-ubah" onclick="mulaiEdit(${item.originalIndex})">✏️ Edit</button>
-                    <button type="button" class="btn-aksi-kecil btn-hapus" onclick="hapusKegiatan(${item.row})">🗑️ Hapus</button>
-                  </div>
-                </td>
-                <td class="col-uraian">${item.uraian}</td>
-                <td class="col-foto">${imgTag}</td>
-              </tr>`;
-          });
-        }
+          for (let start = 0; start < dataBulan.length; start += MAKS_BARIS_PER_HALAMAN) {
+            const potongan = dataBulan.slice(start, start + MAKS_BARIS_PER_HALAMAN);
+            const isHalamanPertamaBulan = (start === 0);
 
-        html += `
-          <div class="page">
-            <div class="kop-bulanan">
-              LAPORAN KEGIATAN KETUA RT 04 RW 04<br>
-              KELURAHAN CITAMIANG<br>
-              KECAMATAN CITAMIANG KOTA SUKABUMI<br>
-              BULAN ${namaBulan} TAHUN ${tahun}
-            </div>
-            <table>
-              <thead>
+            let rows = "";
+            potongan.forEach((item, subIdx) => {
+              const nomorUrut = start + subIdx + 1;
+              const imgTag = item.foto ? `<img referrerpolicy="no-referrer" src="${formatUrlDrive(item.foto)}">` : `<i>Tidak ada foto</i>`;
+              rows += `
                 <tr>
-                  <th>NO</th>
-                  <th>TANGGAL</th>
-                  <th>URAIAN KEGIATAN</th>
-                  <th>DOKUMENTASI</th>
-                </tr>
-              </thead>
-              <tbody>${rows}</tbody>
-            </table>
-          </div>`;
+                  <td class="col-no">${nomorUrut}</td>
+                  <td class="col-tgl">
+                    ${formatTanggalIndo(item.tanggal)}
+                    <div class="aksi-layar" style="margin-top:6px;">
+                      <button type="button" class="btn-aksi-kecil btn-ubah" onclick="mulaiEdit(${item.originalIndex})">✏️ Edit</button>
+                      <button type="button" class="btn-aksi-kecil btn-hapus" onclick="hapusKegiatan(${item.row})">🗑️ Hapus</button>
+                    </div>
+                  </td>
+                  <td class="col-uraian">${item.uraian}</td>
+                  <td class="col-foto">${imgTag}</td>
+                </tr>`;
+            });
+
+            html += `
+              <div class="page">
+                ${isHalamanPertamaBulan ? `
+                  <div class="kop-bulanan">
+                    LAPORAN KEGIATAN KETUA RT 04 RW 04<br>
+                    KELURAHAN CITAMIANG<br>
+                    KECAMATAN CITAMIANG KOTA SUKABUMI<br>
+                    BULAN ${namaBulan} TAHUN ${tahun}
+                  </div>
+                ` : `<div style="text-align:right; font-size:10pt; font-style:italic; margin-bottom:6px; color:#475569;">Lanjutan Laporan Bulan ${namaBulan} ${tahun}</div>`}
+                <table>
+                  <thead>
+                    <tr>
+                      <th>NO</th>
+                      <th>TANGGAL</th>
+                      <th>URAIAN KEGIATAN</th>
+                      <th>DOKUMENTASI</th>
+                    </tr>
+                  </thead>
+                  <tbody>${rows}</tbody>
+                </table>
+              </div>`;
+          }
+        }
       });
 
       let penutupHtml = "";
