@@ -300,15 +300,16 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
           const r = data[i], g = data[i + 1], b = data[i + 2];
           const kecerahan = (r + g + b) / 3;
 
-          if (kecerahan > 88) {
+                    if (kecerahan > 112) {
             data[i] = 255;
             data[i + 1] = 255;
             data[i + 2] = 255;
           } else {
-            data[i] = Math.max(0, r * 0.5);
-            data[i + 1] = Math.max(0, g * 0.5);
-            data[i + 2] = Math.max(0, b * 0.65);
+            data[i] = Math.max(0, r * 0.25);
+            data[i + 1] = Math.max(0, g * 0.25);
+            data[i + 2] = Math.max(0, b * 0.45);
           }
+
         }
         ctx.putImageData(imgData, 0, 0);
 
