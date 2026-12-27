@@ -78,9 +78,9 @@
     /* Kata Penutup & Area Tanda Tangan + Cap Gabungan */
     .penutup-title { text-align: center; font-size: 16pt; font-weight: bold; margin-bottom: 22px; }
     .penutup-body p { text-align: justify; text-indent: 35px; line-height: 1.6; font-size: 12pt; margin-bottom: 14px; }
-    .ttd-box { float: right; text-align: center; margin-top: 25px; width: 270px; font-size: 12pt; position: relative; }
-    .ttd-visual { height: 95px; margin: 5px auto; display: flex; justify-content: center; align-items: center; width: 100%; }
-    .img-ttd-gabungan { max-height: 92px; max-width: 255px; object-fit: contain; mix-blend-mode: multiply; }
+    .ttd-box { float: right; text-align: center; margin-top: 25px; width: 75mm; font-size: 12pt; position: relative; }
+    .ttd-visual { height: 35mm; margin: 4px auto; display: flex; justify-content: center; align-items: center; width: 100%; }
+    .img-ttd-gabungan { width: 60mm; height: 35mm; object-fit: contain; mix-blend-mode: multiply; }
 
     @media print {
       html, body {
@@ -191,7 +191,7 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
       <input type="file" id="uploadTtd" accept="image/*" onchange="prosesTtdCapGabungan()">
       <div style="margin-top:8px; display:flex; align-items:center; gap:10px;">
         <span style="font-size:12px; font-weight:600; color:#334155;">Ketebalan Tinta:</span>
-        <input type="range" id="sliderTinta" min="95" max="155" value="124" oninput="prosesTtdCapGabungan()" style="flex:1; padding:0;">
+        <input type="range" id="sliderTinta" min="95" max="250" value="150" oninput="prosesTtdCapGabungan()" style="flex:1; padding:0;">
         <span id="nilaiSlider" style="font-size:12px; font-weight:bold; color:#1e3a8a;">124</span>
       </div>
     </div>
