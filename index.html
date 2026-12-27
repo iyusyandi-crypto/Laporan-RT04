@@ -75,7 +75,7 @@
     td.col-foto { width: 205px; text-align: center; padding: 4px; }
     td.col-foto img { width: 200px; height: 150px; object-fit: cover; display: block; margin: auto; }
 
-    /* Kata Penutup & Area Tanda Tangan + Cap Gabungan */
+    /* Kata Penutup & Area Tanda Tangan + Cap Ukuran Asli 6cm x 3,5cm */
     .penutup-title { text-align: center; font-size: 16pt; font-weight: bold; margin-bottom: 22px; }
     .penutup-body p { text-align: justify; text-indent: 35px; line-height: 1.6; font-size: 12pt; margin-bottom: 14px; }
     .ttd-box { float: right; text-align: center; margin-top: 25px; width: 75mm; font-size: 12pt; position: relative; }
@@ -187,12 +187,12 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
       <input type="text" id="inputKetua" value="IYUS YANDI" oninput="simpanNamaKetua()">
     </div>
     <div>
-      <label>7. Upload Foto Gabungan Tanda Tangan & Cap Stempel (Geser slider di bawah agar tinta tajam)</label>
+      <label>7. Upload Foto Gabungan Tanda Tangan & Cap Stempel (6 cm x 3,5 cm — Latar Putih Bersih & Biru TTD Tebal)</label>
       <input type="file" id="uploadTtd" accept="image/*" onchange="prosesTtdCapGabungan()">
       <div style="margin-top:8px; display:flex; align-items:center; gap:10px;">
-        <span style="font-size:12px; font-weight:600; color:#334155;">Ketebalan Tinta:</span>
+        <span style="font-size:12px; font-weight:600; color:#334155;">Kecerahan Kertas:</span>
         <input type="range" id="sliderTinta" min="110" max="195" value="165" oninput="prosesTtdCapGabungan()" style="flex:1; padding:0;">
-        <span id="nilaiSlider" style="font-size:12px; font-weight:bold; color:#1e3a8a;">124</span>
+        <span id="nilaiSlider" style="font-size:12px; font-weight:bold; color:#1e3a8a;">165</span>
       </div>
     </div>
     <div class="status-cloud" id="statusTtdCap">☁️ Tersinkronisasi dengan Google Drive (muncul di semua perangkat)</div>
@@ -270,14 +270,14 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
     }
   }
 
-        function prosesTtdCapGabungan() {
+  function prosesTtdCapGabungan() {
     const file = document.getElementById('uploadTtd').files[0];
     if (!file) return;
     const whitePoint = parseInt(document.getElementById('sliderTinta').value);
     document.getElementById('nilaiSlider').innerText = whitePoint;
 
     const statusEl = document.getElementById('statusTtdCap');
-    statusEl.innerText = "⏳ Membersihkan latar kertas menjadi putih bersih & menyesuaikan ukuran 6x3,5cm...";
+    statusEl.innerText = "⏳ Membersihkan latar kertas & mempertebal tinta biru TTD...";
 
     const reader = new FileReader();
     reader.onload = function(e) {
@@ -304,7 +304,6 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
         const data = imgData.data;
         let minX = canvas.width, minY = canvas.height, maxX = 0, maxY = 0;
 
-        // Bersihkan bayangan kertas menjadi putih bersih (#ffffff) tanpa mengubah warna asli cap & TTD
         for (let y = 0; y < canvas.height; y++) {
           for (let x = 0; x < canvas.width; x++) {
             const i = (y * canvas.width + x) * 4;
@@ -315,18 +314,18 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
               data[i] = 255;
               data[i + 1] = 255;
               data[i + 2] = 255;
-                        } else {
-              // Pertahankan warna asli sambil mempertajam kontras
+            } else {
+              // Pertahankan warna asli stempel sambil mempertajam kontras
               const faktor = Math.pow(kecerahan / whitePoint, 1.35);
               let nr = Math.min(255, Math.round(r * faktor));
               let ng = Math.min(255, Math.round(g * faktor));
               let nb = Math.min(255, Math.round(b * faktor));
 
-              // Deteksi khusus tinta pulpen TTD (biru cerah: nilai G & B jauh lebih tinggi dari R)
+              // Deteksi khusus tinta pulpen TTD (biru cerah: G >= R dan B jauh lebih tinggi dari R)
               if (b - r > 22 && g >= r) {
-                nr = Math.max(0, Math.round(nr * 0.25));   // Kurangi unsur merah/pudar
-                ng = Math.max(0, Math.round(ng * 0.65));   // Pekatkan warna dasar
-                nb = Math.min(255, Math.round(nb * 1.15)); // Kuatkan tinta biru TTD
+                nr = Math.max(0, Math.round(nr * 0.25));
+                ng = Math.max(0, Math.round(ng * 0.65));
+                nb = Math.min(255, Math.round(nb * 1.15));
               }
 
               data[i] = nr;
@@ -376,7 +375,7 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
           .then(res => res.json())
           .then(res => {
             if (res.status === "sukses") {
-              statusEl.innerText = "✅ Foto asli TTD & Cap (Latar Putih Bersih 6x3,5cm) tersimpan di Google Drive!";
+              statusEl.innerText = "✅ Foto TTD (Biru Tebal) & Cap Asli tersimpan permanen di Google Drive!";
             }
           })
           .catch(() => {
