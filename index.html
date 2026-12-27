@@ -498,16 +498,16 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
       });
   }
 
-     function formatUrlDrive(url) {
+      function formatUrlDrive(url) {
     if (!url) return "";
     const match = url.match(/[-\w]{25,}/);
     if (url.includes("google") && match) {
-      return "https://lh3.googleusercontent." + "com/d/" + match[0];
+      const domain = "drive." + "google." + "com";
+      const path = "/thumbnail?id=" + match[0] + "&sz=w1000";
+      return "https://" + domain + path;
     }
     return url;
   }
-
-
 
   function renderLaporan() {
     const tw = parseInt(document.getElementById('pilihTriwulan').value);
