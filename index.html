@@ -32,6 +32,15 @@
     .status-cloud { font-size: 12px; color: #0f766e; font-weight: 600; margin-top: 6px; }
     .banner-edit { display: none; background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; padding: 10px; border-radius: 8px; font-size: 13px; font-weight: 600; margin-bottom: 12px; }
 
+    /* Galeri Pemilih Foto Cover (Maks. 5 Foto) */
+    .cover-selector-box { background: #eff6ff; border: 1px solid #bfdbfe; padding: 12px; border-radius: 8px; margin-top: 12px; }
+    .cover-grid-pilih { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; max-height: 240px; overflow-y: auto; margin-top: 8px; padding: 4px; }
+    .item-pilih-cover { position: relative; border: 2px solid #cbd5e1; border-radius: 8px; overflow: hidden; cursor: pointer; background: #fff; transition: 0.15s; }
+    .item-pilih-cover.terpilih { border: 3px solid #1e3a8a; box-shadow: 0 0 0 2px #facc15; }
+    .item-pilih-cover img { width: 100%; height: 75px; object-fit: cover; display: block; }
+    .item-pilih-cover .caption-kecil { font-size: 10px; padding: 4px; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: #f8fafc; }
+    .badge-urutan { position: absolute; top: 4px; right: 4px; background: #1e3a8a; color: #facc15; font-weight: bold; font-size: 11px; padding: 2px 6px; border-radius: 10px; border: 1px solid #facc15; }
+
     /* Dimensi Halaman A4 Presisi */
     .page {
       background: #fff;
@@ -44,7 +53,7 @@
       position: relative;
     }
 
-    /* Cover Page */
+    /* Cover Page dengan Layout 5 Foto */
     .cover-page {
       height: 297mm;
       display: flex;
@@ -53,15 +62,18 @@
       text-align: center;
       border: 5px double #1e3a8a;
       background: linear-gradient(180deg, #eff6ff 0%, #ffffff 40%, #f0fdf4 100%);
+      padding: 14mm 16mm;
     }
-    .cover-title { font-family: 'Georgia', serif; font-size: 46px; font-weight: bold; color: #1e3a8a; text-shadow: 2px 2px 0px #facc15; margin-top: 10px; line-height: 1.1; }
-    .cover-badge { background: #1e3a8a; color: #fff; padding: 12px 28px; border-radius: 30px; border: 3px solid #eab308; font-size: 24px; font-weight: bold; display: inline-block; margin: 12px auto; }
-    .cover-sub { font-size: 20px; font-weight: bold; color: #0f172a; margin: 3px 0; }
-    .cover-triwulan { background: #fef08a; border: 2px solid #ca8a04; padding: 10px 30px; border-radius: 15px; display: inline-block; margin: 12px auto; }
-    .cover-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 15px 0; }
-    .cover-photos img:first-child { grid-column: span 2; height: 220px; }
-    .cover-photos img { width: 100%; height: 150px; object-fit: cover; border: 3px solid #eab308; border-radius: 12px; }
-    .cover-footer { background: #1e3a8a; color: #fff; padding: 14px; border-radius: 10px; font-style: italic; font-size: 16px; }
+    .cover-title { font-family: 'Georgia', serif; font-size: 42px; font-weight: bold; color: #1e3a8a; text-shadow: 2px 2px 0px #facc15; margin-top: 4px; line-height: 1.08; }
+    .cover-badge { background: #1e3a8a; color: #fff; padding: 10px 26px; border-radius: 30px; border: 3px solid #eab308; font-size: 22px; font-weight: bold; display: inline-block; margin: 10px auto; }
+    .cover-sub { font-size: 19px; font-weight: bold; color: #0f172a; margin: 2px 0; }
+    .cover-triwulan { background: #fef08a; border: 2px solid #ca8a04; padding: 8px 26px; border-radius: 15px; display: inline-block; margin: 10px auto; }
+    
+    /* Kolase 5 Foto Cover (1 Foto Besar di Atas + 4 Foto di Bawah) */
+    .cover-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+    .cover-photos img:first-child { grid-column: span 2; height: 185px; }
+    .cover-photos img { width: 100%; height: 112px; object-fit: cover; border: 3px solid #eab308; border-radius: 10px; box-sizing: border-box; }
+    .cover-footer { background: #1e3a8a; color: #fff; padding: 12px; border-radius: 10px; font-style: italic; font-size: 15px; }
 
     /* Halaman Laporan Bulanan */
     .kop-bulanan { text-align: center; font-weight: bold; font-size: 14.5pt; line-height: 1.35; margin-bottom: 16px; text-transform: uppercase; }
@@ -100,6 +112,9 @@
         padding: 16mm 18mm;
         page-break-after: always;
         break-after: page;
+      }
+      .cover-page {
+        padding: 14mm 16mm;
       }
       .page:last-child {
         page-break-after: auto;
@@ -212,6 +227,17 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
       </div>
       <button class="btn-print" onclick="window.print()">🖨️ Cetak A4 / Simpan PDF</button>
     </div>
+
+    <!-- PILIH 5 FOTO COVER DEPAN (SINKRON HP & LAPTOP) -->
+    <div class="cover-selector-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+        <label style="margin:0; color:#1e3a8a;">🖼️ Pilih 5 Foto untuk Sampul / Cover Depan (<span id="jumlahTerpilihCover">0</span>/5 dipilih)</label>
+        <button type="button" class="btn-aksi-kecil btn-batal" onclick="resetPilihanCover()">🔄 Reset Otomatis (5 Foto Pertama)</button>
+      </div>
+      <small style="display:block; color:#475569; font-size:11.5px; margin-top:3px;">Klik foto di bawah untuk memilih/membatalkan. <strong>Urutan #1</strong> tampil besar di atas, <strong>#2–#5</strong> tampil di bawah.</small>
+      <div class="status-cloud" id="statusSyncCover" style="margin-top:4px;">☁️ Pilihan cover tersinkronisasi antara HP & Laptop</div>
+      <div class="cover-grid-pilih" id="gridPilihCover"></div>
+    </div>
   </div>
 
   <!-- AREA DOKUMEN CETAK A4 -->
@@ -225,6 +251,13 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
     let barisSedangDiedit = null;
     let tanggalDipilihManual = false;
     let cloudTtdUrl = localStorage.getItem('img_ttd_rt04') || "";
+    let cloudCoverMap = {};
+
+    try {
+      cloudCoverMap = JSON.parse(localStorage.getItem('cover_map_rt04')) || {};
+    } catch (e) {
+      cloudCoverMap = {};
+    }
 
     const inputTglEl = document.getElementById('inputTanggal');
     inputTglEl.valueAsDate = new Date();
@@ -241,6 +274,68 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
     function simpanPenutup() {
       localStorage.setItem('kata_penutup_rt04', document.getElementById('inputPenutup').value);
       renderLaporan();
+    }
+
+    function getKeyPilihanCover(tw, tahun) {
+      return `${tahun}_tw${tw}`;
+    }
+
+    function getDaftarTerpilihCover(tw, tahun) {
+      return cloudCoverMap[getKeyPilihanCover(tw, tahun)] || [];
+    }
+
+    function sinkronCoverKeCloud() {
+      localStorage.setItem('cover_map_rt04', JSON.stringify(cloudCoverMap));
+      const statusEl = document.getElementById('statusSyncCover');
+      if (statusEl) statusEl.innerText = "⏳ Menyinkronkan pilihan cover ke HP & Laptop...";
+
+      clearTimeout(window.timerSyncCover);
+      window.timerSyncCover = setTimeout(() => {
+        fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "saveCover",
+            coverJson: JSON.stringify(cloudCoverMap)
+          })
+        })
+        .then(res => res.json())
+        .then(() => {
+          if (statusEl) statusEl.innerText = "✅ Pilihan cover tersinkronisasi antara HP & Laptop!";
+        })
+        .catch(() => {
+          if (statusEl) statusEl.innerText = "⚠️ Tersimpan di perangkat ini (pastikan Code.gs sudah diperbarui).";
+        });
+      }, 600);
+    }
+
+    function toggleFotoCover(fotoUrl) {
+      const tw = parseInt(document.getElementById('pilihTriwulan').value);
+      const tahun = parseInt(document.getElementById('pilihTahun').value);
+      const key = getKeyPilihanCover(tw, tahun);
+      let daftar = [...(cloudCoverMap[key] || [])];
+
+      const idx = daftar.indexOf(fotoUrl);
+      if (idx > -1) {
+        daftar.splice(idx, 1);
+      } else {
+        if (daftar.length >= 5) {
+          alert("Maksimal 5 foto untuk Cover Depan. Klik salah satu foto yang sudah dipilih jika ingin menggantinya.");
+          return;
+        }
+        daftar.push(fotoUrl);
+      }
+
+      cloudCoverMap[key] = daftar;
+      renderLaporan();
+      sinkronCoverKeCloud();
+    }
+
+    function resetPilihanCover() {
+      const tw = parseInt(document.getElementById('pilihTriwulan').value);
+      const tahun = parseInt(document.getElementById('pilihTahun').value);
+      delete cloudCoverMap[getKeyPilihanCover(tw, tahun)];
+      renderLaporan();
+      sinkronCoverKeCloud();
     }
 
     function onTanggalBerubah() {
@@ -284,7 +379,6 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
           const canvas = document.createElement('canvas');
           const ctx = canvas.getContext('2d');
 
-          // Putar hanya jika foto berdiri tegak (portrait)
           const perluPutar = img.height > img.width;
           canvas.width = perluPutar ? img.height : img.width;
           canvas.height = perluPutar ? img.width : img.height;
@@ -313,13 +407,11 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
                 data[i + 1] = 255;
                 data[i + 2] = 255;
               } else {
-                // Pertahankan warna asli stempel sambil mempertajam kontras
                 const faktor = Math.pow(kecerahan / whitePoint, 1.35);
                 let nr = Math.min(255, Math.round(r * faktor));
                 let ng = Math.min(255, Math.round(g * faktor));
                 let nb = Math.min(255, Math.round(b * faktor));
 
-                // Deteksi khusus tinta pulpen TTD (biru cerah: G >= R dan B jauh lebih tinggi dari R)
                 if (b - r > 22 && g >= r) {
                   nr = Math.max(0, Math.round(nr * 0.25));
                   ng = Math.max(0, Math.round(ng * 0.65));
@@ -339,7 +431,6 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
           }
           ctx.putImageData(imgData, 0, 0);
 
-          // Potong tepian putih kosong dengan padding aman agar ujung tanda tangan tidak terpotong
           let finalBase64 = "";
           if (maxX > minX && maxY > minY) {
             const pad = 12;
@@ -676,6 +767,15 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
             cloudTtdUrl = res.ttd;
             localStorage.setItem('img_ttd_rt04', res.ttd);
           }
+          if (res.cover) {
+            try {
+              const parsed = typeof res.cover === "string" ? JSON.parse(res.cover) : res.cover;
+              if (parsed && typeof parsed === "object") {
+                cloudCoverMap = parsed;
+                localStorage.setItem('cover_map_rt04', JSON.stringify(cloudCoverMap));
+              }
+            } catch (e) {}
+          }
           renderLaporan();
         });
     }
@@ -713,9 +813,40 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
         return d && d.getFullYear() === tahun && infoTw.bulan.includes(d.getMonth() + 1);
       }).sort((a, b) => parseTanggalLokal(a.tanggal) - parseTanggalLokal(b.tanggal));
 
-      const fotoCover = dataTw.filter(d => d.foto).slice(0, 3);
+      const semuaDenganFoto = dataTw.filter(d => d.foto);
+      const urlValidSet = new Set(semuaDenganFoto.map(d => d.foto));
+
+      let pilihanUser = getDaftarTerpilihCover(tw, tahun).filter(url => urlValidSet.has(url));
+
+      const gridPilih = document.getElementById('gridPilihCover');
+      const labelJumlah = document.getElementById('jumlahTerpilihCover');
+      if (gridPilih) {
+        labelJumlah.innerText = pilihanUser.length;
+        if (semuaDenganFoto.length === 0) {
+          gridPilih.innerHTML = `<div style="grid-column:1/-1; font-size:12px; color:#64748b; padding:6px;">Belum ada foto kegiatan pada periode ini.</div>`;
+        } else {
+          gridPilih.innerHTML = semuaDenganFoto.map(item => {
+            const pos = pilihanUser.indexOf(item.foto);
+            const terpilih = pos > -1;
+            const judulTampil = item.judul || formatTanggalIndo(item.tanggal);
+            return `
+              <div class="item-pilih-cover ${terpilih ? 'terpilih' : ''}" onclick="toggleFotoCover('${item.foto.replace(/'/g, "\\'")}')">
+                ${terpilih ? `<div class="badge-urutan">#${pos + 1}</div>` : ''}
+                <img referrerpolicy="no-referrer" src="${formatUrlDrive(item.foto)}" alt="Foto">
+                <div class="caption-kecil" title="${judulTampil}">${judulTampil}</div>
+              </div>`;
+          }).join("");
+        }
+      }
+
+      const daftarUrlCover = pilihanUser.length > 0
+        ? pilihanUser.slice(0, 5)
+        : semuaDenganFoto.slice(0, 5).map(d => d.foto);
+
       let fotoHtml = "";
-      fotoCover.forEach(f => { fotoHtml += `<img referrerpolicy="no-referrer" src="${formatUrlDrive(f.foto)}" alt="Dokumentasi">`; });
+      daftarUrlCover.forEach(url => {
+        fotoHtml += `<img referrerpolicy="no-referrer" src="${formatUrlDrive(url)}" alt="Dokumentasi">`;
+      });
 
       let html = `
         <div class="page cover-page">
