@@ -187,8 +187,13 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
       <input type="text" id="inputKetua" value="IYUS YANDI" oninput="simpanNamaKetua()">
     </div>
     <div>
-      <label>7. Upload Foto Gabungan Tanda Tangan & Cap Stempel (Otomatis Dicerahkan & Dipertajam)</label>
-      <input type="file" id="uploadTtd" accept="image/*" onchange="prosesTtdCapGabungan(this)">
+      <label>7. Upload Foto Gabungan Tanda Tangan & Cap Stempel (Geser slider di bawah agar tinta tajam)</label>
+      <input type="file" id="uploadTtd" accept="image/*" onchange="prosesTtdCapGabungan()">
+      <div style="margin-top:8px; display:flex; align-items:center; gap:10px;">
+        <span style="font-size:12px; font-weight:600; color:#334155;">Ketebalan Tinta:</span>
+        <input type="range" id="sliderTinta" min="95" max="155" value="124" oninput="prosesTtdCapGabungan()" style="flex:1; padding:0;">
+        <span id="nilaiSlider" style="font-size:12px; font-weight:bold; color:#1e3a8a;">124</span>
+      </div>
     </div>
     <div class="status-cloud" id="statusTtdCap">☁️ Tersinkronisasi dengan Google Drive (muncul di semua perangkat)</div>
   </div>
@@ -265,11 +270,14 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
     }
   }
 
-    function prosesTtdCapGabungan(inputEl) {
-    const file = inputEl.files[0];
+  function prosesTtdCapGabungan() {
+    const file = document.getElementById('uploadTtd').files[0];
     if (!file) return;
+    const ambang = parseInt(document.getElementById('sliderTinta').value);
+    document.getElementById('nilaiSlider').innerText = ambang;
+
     const statusEl = document.getElementById('statusTtdCap');
-    statusEl.innerText = "⏳ Memutar ke posisi horizontal & membersihkan latar biru...";
+    statusEl.innerText = "⏳ Menyesuaikan ketebalan tinta & menyimpan ke Google Drive...";
 
     const reader = new FileReader();
     reader.onload = function(e) {
@@ -279,7 +287,6 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
         const canvas = document.createElement('canvas');
         const ctx = canvas.getContext('2d');
 
-        // 1. Otomatis putar jadi horizontal jika foto berdiri tegak (portrait)
         const perluPutar = img.height > img.width;
         canvas.width = perluPutar ? img.height : img.width;
         canvas.height = perluPutar ? img.width : img.height;
@@ -292,7 +299,6 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
           ctx.drawImage(img, 0, 0);
         }
 
-        // 2. Bersihkan latar belakang kebiruan/gelap menjadi putih bersih & pertajam tinta
         const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
         const data = imgData.data;
 
@@ -300,16 +306,15 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
           const r = data[i], g = data[i + 1], b = data[i + 2];
           const kecerahan = (r + g + b) / 3;
 
-                    if (kecerahan > 112) {
+          if (kecerahan > ambang) {
             data[i] = 255;
             data[i + 1] = 255;
             data[i + 2] = 255;
           } else {
-            data[i] = Math.max(0, r * 0.25);
-            data[i + 1] = Math.max(0, g * 0.25);
-            data[i + 2] = Math.max(0, b * 0.45);
+            data[i] = Math.max(0, r * 0.2);
+            data[i + 1] = Math.max(0, g * 0.2);
+            data[i + 2] = Math.max(0, b * 0.4);
           }
-
         }
         ctx.putImageData(imgData, 0, 0);
 
@@ -318,19 +323,22 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
         cloudTtdUrl = finalBase64;
         renderLaporan();
 
-        fetch(SCRIPT_URL, {
-          method: "POST",
-          body: JSON.stringify({ action: "saveTtdCap", jenis: "ttd", imageBase64: finalBase64 })
-        })
-        .then(res => res.json())
-        .then(res => {
-          if (res.status === "sukses") {
-            statusEl.innerText = "✅ Foto TTD & Cap (Horizontal & Bersih) tersimpan di Google Drive!";
-          }
-        })
-        .catch(() => {
-          statusEl.innerText = "⚠️ Tersimpan di perangkat ini (gagal sinkron ke Google Drive).";
-        });
+        clearTimeout(window.timerUploadTtd);
+        window.timerUploadTtd = setTimeout(() => {
+          fetch(SCRIPT_URL, {
+            method: "POST",
+            body: JSON.stringify({ action: "saveTtdCap", jenis: "ttd", imageBase64: finalBase64 })
+          })
+          .then(res => res.json())
+          .then(res => {
+            if (res.status === "sukses") {
+              statusEl.innerText = "✅ Foto Tanda Tangan & Cap tersimpan permanen di Google Drive!";
+            }
+          })
+          .catch(() => {
+            statusEl.innerText = "⚠️ Tersimpan di perangkat ini (gagal sinkron ke Google Drive).";
+          });
+        }, 1200);
       };
     };
     reader.readAsDataURL(file);
