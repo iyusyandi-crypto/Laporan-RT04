@@ -10,6 +10,15 @@
       size: A4 portrait;
       margin: 0;
     }
+         data.push({
+        row: i + 1,
+        tanggal: rows[i][1],
+        judul: rows[i][2],
+        uraian: rows[i][3],
+        foto: rows[i][4],
+        triwulan: rows[i][5]
+      });
+  
     body { font-family: 'Times New Roman', serif; background: #e2e8f0; margin: 0; padding: 15px; color: #000; }
     .no-print { font-family: 'Segoe UI', sans-serif; max-width: 700px; margin: 0 auto 20px auto; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
     h2.app-title { margin: 0 0 5px 0; color: #1e3a8a; font-size: 20px; }
@@ -104,7 +113,12 @@
       }
     }
   </style>
-  <script src="https://jsdelivr.net"></script>
+  <script>
+  const s = document.createElement('script');
+  s.src = "https://cdn.jsdelivr." + "net/npm/exifr/dist/lite.umd.js";
+  document.head.appendChild(s);
+</script>
+
 </head>
 <body>
 
