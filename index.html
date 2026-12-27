@@ -94,7 +94,7 @@
     .cover-sub { font-size: 19px; font-weight: bold; color: #0f172a; margin: 2px 0; }
     .cover-triwulan { background: #fef08a; border: 2px solid #ca8a04; padding: 8px 26px; border-radius: 15px; display: inline-block; margin: 10px auto; }
     
-    /* Kolase 5 Foto Cover (1 Foto Besar di Atas + 4 Foto di Bawah) */
+    /* Kolase 5 Foto Cover */
     .cover-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
     .cover-photos img:first-child { grid-column: span 2; height: 185px; }
     .cover-photos img { width: 100%; height: 112px; object-fit: cover; border: 3px solid #eab308; border-radius: 10px; box-sizing: border-box; }
@@ -112,7 +112,7 @@
     td.col-foto { width: 170px; text-align: center; padding: 4px; }
     td.col-foto img { width: 164px; height: 120px; object-fit: cover; display: block; margin: auto; }
 
-    /* Kata Penutup & Area Tanda Tangan + Cap Ukuran Asli 6cm x 3,5cm */
+    /* Kata Penutup & Area Tanda Tangan + Cap */
     .penutup-title { text-align: center; font-size: 16pt; font-weight: bold; margin-bottom: 22px; }
     .penutup-body p { text-align: justify; text-indent: 35px; line-height: 1.6; font-size: 12pt; margin-bottom: 14px; }
     .ttd-box { float: right; text-align: center; margin-top: 25px; width: 75mm; font-size: 12pt; position: relative; }
@@ -153,7 +153,8 @@
     document.head.appendChild(s);
   </script>
 </head>
-<body>
+
+  <body>
 
   <div class="no-print" id="panelInput">
     <h2 class="app-title">📸 Dashboard Laporan Kegiatan RT 04 RW 04</h2>
@@ -212,7 +213,6 @@
       <button type="button" class="btn-batal" id="btnBatalEdit" onclick="batalEdit()" style="display:none;">Batal Edit</button>
     </div>
 
-    <!-- Kolom Kata Penutup Manual & Pengaturan TTD + Cap Gabungan -->
     <div class="ttd-setting">
       <div class="form-group">
         <label>5. Uraian Kata Penutup (Isi Manual — Tekan Enter untuk Paragraf Baru)</label>
@@ -257,7 +257,6 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
       <button class="btn-print" onclick="window.print()">🖨️ Cetak A4 / Simpan PDF</button>
     </div>
 
-    <!-- PILIH 5 FOTO COVER DEPAN (SINKRON HP & LAPTOP) -->
     <div class="cover-selector-box">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
         <label style="margin:0; color:#1e3a8a;">🖼️ Pilih 5 Foto untuk Sampul / Cover Depan (<span id="jumlahTerpilihCover">0</span>/5 dipilih)</label>
@@ -269,7 +268,6 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
     </div>
   </div>
 
-  <!-- AREA DOKUMEN CETAK A4 -->
   <div id="dokumenCetak"></div>
 
   <script>
@@ -278,6 +276,7 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
     let semuaData = [];
     let fotoHasilEditBase64 = "";
     let barisSedangDiedit = null;
+    let dataSedangDiedit = null;
     let tanggalDipilihManual = false;
     let cloudTtdUrl = localStorage.getItem('img_ttd_rt04') || "";
     let cloudCoverMap = {};
@@ -302,7 +301,7 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
       const status = document.getElementById('statusPanjangUraian');
       const angka = document.getElementById('angkaHitungHuruf');
 
-      angka.innerText = `${jumlah} / 280 huruf`;
+      angka.innerText = jumlah + " / 280 huruf";
       bar.classList.remove('warning', 'danger');
 
       if (jumlah <= 280) {
@@ -327,7 +326,7 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
     }
 
     function getKeyPilihanCover(tw, tahun) {
-      return `${tahun}_tw${tw}`;
+      return tahun + "_tw" + tw;
     }
 
     function getDaftarTerpilihCover(tw, tahun) {
@@ -411,7 +410,7 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
       }
     }
 
-    function prosesTtdCapGabungan() {
+        function prosesTtdCapGabungan() {
       const file = document.getElementById('uploadTtd').files[0];
       if (!file) return;
 
@@ -535,26 +534,26 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
         return;
       }
 
-      const teksTanggal = tanggal ? `pada hari ${formatTanggalIndo(tanggal)}` : "di wilayah RT 04 RW 04";
+      const teksTanggal = tanggal ? "pada hari " + formatTanggalIndo(tanggal) : "di wilayah RT 04 RW 04";
       const j = judul.toLowerCase();
       let kalimat = "";
 
       if (j.includes("data") || j.includes("pendataan") || j.includes("sens") || j.includes("verifikasi") || j.includes("validasi")) {
-        kalimat = `Ketua RT 04 RW 04 melaksanakan kegiatan ${judul} ${teksTanggal} di lingkungan RT 04 RW 04 Kelurahan Citamiang guna memperbarui serta memastikan keakuratan data administrasi kependudukan warga.`;
+        kalimat = "Ketua RT 04 RW 04 melaksanakan kegiatan " + judul + " " + teksTanggal + " di lingkungan RT 04 RW 04 Kelurahan Citamiang guna memperbarui serta memastikan keakuratan data administrasi kependudukan warga.";
       } else if (j.includes("sab") || j.includes("air") || j.includes("sumur") || j.includes("pipa") || j.includes("sanitasi")) {
-        kalimat = `Ketua RT 04 RW 04 melakukan kegiatan ${judul} ${teksTanggal} di wilayah RT 04 RW 04 Kelurahan Citamiang guna memastikan ketersediaan dan kelancaran distribusi Sarana Air Bersih bagi warga.`;
+        kalimat = "Ketua RT 04 RW 04 melakukan kegiatan " + judul + " " + teksTanggal + " di wilayah RT 04 RW 04 Kelurahan Citamiang guna memastikan ketersediaan dan kelancaran distribusi Sarana Air Bersih bagi warga.";
       } else if (j.includes("casip") || j.includes("capil") || j.includes("adminduk") || j.includes("ktp") || j.includes("kk") || j.includes("akta") || j.includes("pindah")) {
-        kalimat = `Ketua RT 04 RW 04 mendampingi warga dalam kegiatan ${judul} ${teksTanggal} di Disdukcapil Kota Sukabumi untuk membantu kelancaran pengurusan dokumen administrasi kependudukan masyarakat.`;
+        kalimat = "Ketua RT 04 RW 04 mendampingi warga dalam kegiatan " + judul + " " + teksTanggal + " di Disdukcapil Kota Sukabumi untuk membantu kelancaran pengurusan dokumen administrasi kependudukan masyarakat.";
       } else if (j.includes("banpang") || j.includes("beras") || j.includes("pangan") || j.includes("sembako") || j.includes("salur")) {
-        kalimat = `Ketua RT 04 RW 04 melaksanakan kegiatan ${judul} ${teksTanggal} kepada warga penerima manfaat di lingkungan RT 04 RW 04 Kelurahan Citamiang dengan tertib, lancar, dan tepat sasaran.`;
+        kalimat = "Ketua RT 04 RW 04 melaksanakan kegiatan " + judul + " " + teksTanggal + " kepada warga penerima manfaat di lingkungan RT 04 RW 04 Kelurahan Citamiang dengan tertib, lancar, dan tepat sasaran.";
       } else if (j.includes("perlinsos") || j.includes("bansos") || j.includes("bantuan") || j.includes("dtks") || j.includes("pkh") || j.includes("bpnt") || j.includes("sosial")) {
-        kalimat = `Ketua RT 04 RW 04 melaksanakan kegiatan ${judul} ${teksTanggal} di wilayah RT 04 RW 04 Kelurahan Citamiang untuk mendampingi warga serta memastikan program perlindungan sosial tersampaikan.`;
+        kalimat = "Ketua RT 04 RW 04 melaksanakan kegiatan " + judul + " " + teksTanggal + " di wilayah RT 04 RW 04 Kelurahan Citamiang untuk mendampingi warga serta memastikan program perlindungan sosial tersampaikan.";
       } else if (j.includes("kelurahan") || j.includes("rapat") || j.includes("kordinasi") || j.includes("koordinasi") || j.includes("musyawarah") || j.includes("undangan")) {
-        kalimat = `Ketua RT 04 RW 04 menghadiri kegiatan ${judul} ${teksTanggal} bersama jajaran Pemerintah Kelurahan Citamiang guna menyelaraskan informasi program kerja dan koordinasi pelayanan warga.`;
+        kalimat = "Ketua RT 04 RW 04 menghadiri kegiatan " + judul + " " + teksTanggal + " bersama jajaran Pemerintah Kelurahan Citamiang guna menyelaraskan informasi program kerja dan koordinasi pelayanan warga.";
       } else if (j.includes("kontrol") || j.includes("keliling") || j.includes("pantau") || j.includes("listrik") || j.includes("trafo") || j.includes("aman") || j.includes("bakti") || j.includes("bersih")) {
-        kalimat = `Ketua RT 04 RW 04 melaksanakan kegiatan ${judul} ${teksTanggal} di lingkungan RT 04 RW 04 Kelurahan Citamiang untuk menjaga keamanan, ketertiban, kebersihan, serta kondisi fasilitas umum warga.`;
+        kalimat = "Ketua RT 04 RW 04 melaksanakan kegiatan " + judul + " " + teksTanggal + " di lingkungan RT 04 RW 04 Kelurahan Citamiang untuk menjaga keamanan, ketertiban, kebersihan, serta kondisi fasilitas umum warga.";
       } else {
-        kalimat = `Ketua RT 04 RW 04 melaksanakan kegiatan ${judul} ${teksTanggal} di lingkungan RT 04 RW 04 Kelurahan Citamiang, Kota Sukabumi dengan lancar sebagai bentuk pelayanan kemasyarakatan.`;
+        kalimat = "Ketua RT 04 RW 04 melaksanakan kegiatan " + judul + " " + teksTanggal + " di lingkungan RT 04 RW 04 Kelurahan Citamiang, Kota Sukabumi dengan lancar sebagai bentuk pelayanan kemasyarakatan.";
       }
 
       document.getElementById('inputUraian').value = kalimat;
@@ -565,8 +564,8 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
       if (!tglStr) return null;
       const str = String(tglStr).trim();
       if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
-        const [y, m, d] = str.split('-').map(Number);
-        return new Date(y, m - 1, d);
+        const parts = str.split('-').map(Number);
+        return new Date(parts[0], parts[1] - 1, parts[2]);
       }
       const d = new Date(str);
       return isNaN(d) ? null : d;
@@ -578,7 +577,7 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
       const yyyy = d.getFullYear();
       const mm = String(d.getMonth() + 1).padStart(2, '0');
       const dd = String(d.getDate()).padStart(2, '0');
-      return `${yyyy}-${mm}-${dd}`;
+      return yyyy + "-" + mm + "-" + dd;
     }
 
     function formatTanggalIndo(tglStr) {
@@ -586,7 +585,7 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
       if (!d) return "";
       const hari = d.toLocaleDateString('id-ID', { weekday: 'long' });
       const tgl = d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-      return `${hari}, ${tgl}`;
+      return hari + ", " + tgl;
     }
 
     async function updatePreviewFoto() {
@@ -603,7 +602,7 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
         const infoEl = document.getElementById('infoExif');
 
         if (tanggalDipilihManual) {
-          if (infoEl) infoEl.innerText = `✅ Menggunakan tanggal kegiatan yang sudah Anda pilih di atas.`;
+          if (infoEl) infoEl.innerText = "✅ Menggunakan tanggal kegiatan yang sudah Anda pilih di atas.";
         } else {
           try {
             let tglFoto = null;
@@ -621,7 +620,7 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
             if ((!tglFoto || isNaN(tglFoto)) && file.name) {
               const match = file.name.match(/(202\d)[-_]?(0[1-9]|1[0-2])[-_]?(0[1-9]|[12]\d|3[01])/);
               if (match) {
-                tglFoto = new Date(`${match[1]}-${match[2]}-${match[3]}T00:00:00`);
+                tglFoto = new Date(match[1] + "-" + match[2] + "-" + match[3] + "T00:00:00");
                 sumber = "nama file foto";
               }
             }
@@ -630,14 +629,14 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
               const yyyy = tglFoto.getFullYear();
               const mm = String(tglFoto.getMonth() + 1).padStart(2, '0');
               const dd = String(tglFoto.getDate()).padStart(2, '0');
-              document.getElementById('inputTanggal').value = `${yyyy}-${mm}-${dd}`;
+              document.getElementById('inputTanggal').value = yyyy + "-" + mm + "-" + dd;
               if (document.getElementById('inputJudul').value.trim()) buatUraianOtomatis();
-              if (infoEl) infoEl.innerText = `✅ Tanggal otomatis terdeteksi dari ${sumber} (bisa diubah manual di atas).`;
+              if (infoEl) infoEl.innerText = "✅ Tanggal otomatis terdeteksi dari " + sumber + " (bisa diubah manual di atas).";
             } else {
-              if (infoEl) infoEl.innerText = `ℹ️ Menggunakan tanggal di kolom 1 (silakan sesuaikan jika foto dikirim belakangan).`;
+              if (infoEl) infoEl.innerText = "ℹ️ Menggunakan tanggal di kolom 1 (silakan sesuaikan jika foto dikirim belakangan).";
             }
           } catch (err) {
-            if (infoEl) infoEl.innerText = `ℹ️ Menggunakan tanggal kegiatan yang tertera di kolom 1.`;
+            if (infoEl) infoEl.innerText = "ℹ️ Menggunakan tanggal kegiatan yang tertera di kolom 1.";
           }
         }
       }
@@ -677,7 +676,7 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
 
           ctx.fillStyle = "#ffffff";
           ctx.font = "18px Arial, sans-serif";
-          ctx.fillText(`📅 ${teksTanggal}  |  📍 RT 04 RW 04 Kel. Citamiang`, 20, targetH - 22);
+          ctx.fillText("📅 " + teksTanggal + "  |  📍 RT 04 RW 04 Kel. Citamiang", 20, targetH - 22);
 
           fotoHasilEditBase64 = canvas.toDataURL('image/jpeg', 0.8);
           document.getElementById('previewImg').src = fotoHasilEditBase64;
@@ -692,6 +691,7 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
       if (!item) return;
 
       barisSedangDiedit = item.row;
+      dataSedangDiedit = item;
       tanggalDipilihManual = true;
       document.getElementById('inputTanggal').value = toYMD(item.tanggal);
       document.getElementById('pilihJenisKegiatan').value = "";
@@ -712,6 +712,7 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
 
     function batalEdit() {
       barisSedangDiedit = null;
+      dataSedangDiedit = null;
       tanggalDipilihManual = false;
       document.getElementById('inputTanggal').valueAsDate = new Date();
       document.getElementById('pilihJenisKegiatan').value = "";
@@ -728,16 +729,19 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
       btn.classList.remove('btn-edit-mode');
     }
 
-    function hapusKegiatan(rowNumber) {
-      if (!rowNumber) {
-        alert("Harap perbarui Google Apps Script Anda terlebih dahulu agar fitur hapus aktif.");
-        return;
-      }
+    function hapusKegiatan(indexData) {
+      const item = semuaData[indexData];
+      if (!item) return;
       if (!confirm("Yakin ingin menghapus kegiatan ini dari laporan?")) return;
 
       fetch(SCRIPT_URL, {
         method: "POST",
-        body: JSON.stringify({ action: "hapus", row: rowNumber })
+        body: JSON.stringify({
+          action: "hapus",
+          row: item.row,
+          foto: item.foto || "",
+          uraianLama: item.uraian || ""
+        })
       })
       .then(res => res.json())
       .then(() => {
@@ -764,7 +768,15 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
         btn.innerText = "⏳ Menyimpan perubahan...";
         fetch(SCRIPT_URL, {
           method: "POST",
-          body: JSON.stringify({ action: "edit", row: barisSedangDiedit, tanggal, judul, uraian })
+          body: JSON.stringify({
+            action: "edit",
+            row: barisSedangDiedit,
+            foto: dataSedangDiedit ? dataSedangDiedit.foto : "",
+            uraianLama: dataSedangDiedit ? dataSedangDiedit.uraian : "",
+            tanggal: tanggal,
+            judul: judul,
+            uraian: uraian
+          })
         })
         .then(res => res.json())
         .then(() => {
@@ -785,7 +797,7 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
 
       fetch(SCRIPT_URL, {
         method: "POST",
-        body: JSON.stringify({ tanggal, judul, uraian, fotoBase64: fotoHasilEditBase64 })
+        body: JSON.stringify({ tanggal: tanggal, judul: judul, uraian: uraian, fotoBase64: fotoHasilEditBase64 })
       })
       .then(res => res.json())
       .then(() => {
@@ -877,18 +889,18 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
       if (gridPilih) {
         labelJumlah.innerText = pilihanUser.length;
         if (semuaDenganFoto.length === 0) {
-          gridPilih.innerHTML = `<div style="grid-column:1/-1; font-size:12px; color:#64748b; padding:6px;">Belum ada foto kegiatan pada periode ini.</div>`;
+          gridPilih.innerHTML = '<div style="grid-column:1/-1; font-size:12px; color:#64748b; padding:6px;">Belum ada foto kegiatan pada periode ini.</div>';
         } else {
           gridPilih.innerHTML = semuaDenganFoto.map(item => {
             const pos = pilihanUser.indexOf(item.foto);
             const terpilih = pos > -1;
             const judulTampil = item.judul || formatTanggalIndo(item.tanggal);
-            return `
-              <div class="item-pilih-cover ${terpilih ? 'terpilih' : ''}" onclick="toggleFotoCover('${item.foto.replace(/'/g, "\\'")}')">
-                ${terpilih ? `<div class="badge-urutan">#${pos + 1}</div>` : ''}
-                <img referrerpolicy="no-referrer" src="${formatUrlDrive(item.foto)}" alt="Foto">
-                <div class="caption-kecil" title="${judulTampil}">${judulTampil}</div>
-              </div>`;
+            const safeUrl = item.foto.replace(/'/g, "\\'");
+            return '<div class="item-pilih-cover ' + (terpilih ? 'terpilih' : '') + '" onclick="toggleFotoCover(\'' + safeUrl + '\')">' +
+              (terpilih ? '<div class="badge-urutan">#' + (pos + 1) + '</div>' : '') +
+              '<img referrerpolicy="no-referrer" src="' + formatUrlDrive(item.foto) + '" alt="Foto">' +
+              '<div class="caption-kecil" title="' + judulTampil + '">' + judulTampil + '</div>' +
+            '</div>';
           }).join("");
         }
       }
@@ -899,28 +911,25 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
 
       let fotoHtml = "";
       daftarUrlCover.forEach(url => {
-        fotoHtml += `<img referrerpolicy="no-referrer" src="${formatUrlDrive(url)}" alt="Dokumentasi">`;
+        fotoHtml += '<img referrerpolicy="no-referrer" src="' + formatUrlDrive(url) + '" alt="Dokumentasi">';
       });
 
-      let html = `
-        <div class="page cover-page">
-          <div>
-            <div class="cover-title">Laporan<br>Kegiatan</div>
-            <div class="cover-badge">Ketua RT 04 RW 04</div>
-            <div class="cover-sub">Kelurahan Citamiang</div>
-            <div class="cover-sub" style="font-size:17px;">Kecamatan Citamiang Kota Sukabumi</div>
-            <div class="cover-triwulan">
-              <div style="font-size:24px; font-weight:bold;">Triwulan ${infoTw.romawi}</div>
-              <div style="font-size:16px; font-weight:bold;">${infoTw.rentang}</div>
-            </div>
-            <div style="font-size:22px; font-weight:bold; font-style:italic;">Tahun</div>
-            <div style="font-size:38px; font-weight:bold; color:#1e3a8a;">${tahun}</div>
-          </div>
-          <div class="cover-photos">${fotoHtml}</div>
-          <div class="cover-footer">
-            Bersama Warga<br>Kita Wujudkan Lingkungan yang<br>Aman, Sehat, Nyaman dan Harmonis
-          </div>
-        </div>`;
+      let html = '<div class="page cover-page">' +
+        '<div>' +
+          '<div class="cover-title">Laporan<br>Kegiatan</div>' +
+          '<div class="cover-badge">Ketua RT 04 RW 04</div>' +
+          '<div class="cover-sub">Kelurahan Citamiang</div>' +
+          '<div class="cover-sub" style="font-size:17px;">Kecamatan Citamiang Kota Sukabumi</div>' +
+          '<div class="cover-triwulan">' +
+            '<div style="font-size:24px; font-weight:bold;">Triwulan ' + infoTw.romawi + '</div>' +
+            '<div style="font-size:16px; font-weight:bold;">' + infoTw.rentang + '</div>' +
+          '</div>' +
+          '<div style="font-size:22px; font-weight:bold; font-style:italic;">Tahun</div>' +
+          '<div style="font-size:38px; font-weight:bold; color:#1e3a8a;">' + tahun + '</div>' +
+        '</div>' +
+        '<div class="cover-photos">' + fotoHtml + '</div>' +
+        '<div class="cover-footer">Bersama Warga<br>Kita Wujudkan Lingkungan yang<br>Aman, Sehat, Nyaman dan Harmonis</div>' +
+      '</div>';
 
       const MAKS_BARIS_PER_HALAMAN = 5;
 
@@ -932,28 +941,11 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
         });
 
         if (dataBulan.length === 0) {
-          html += `
-            <div class="page">
-              <div class="kop-bulanan">
-                LAPORAN KEGIATAN KETUA RT 04 RW 04<br>
-                KELURAHAN CITAMIANG<br>
-                KECAMATAN CITAMIANG KOTA SUKABUMI<br>
-                BULAN ${namaBulan} TAHUN ${tahun}
-              </div>
-              <table>
-                <thead>
-                  <tr>
-                    <th>NO</th>
-                    <th>TANGGAL</th>
-                    <th>URAIAN KEGIATAN</th>
-                    <th>DOKUMENTASI</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr><td colspan="4" style="text-align:center; padding:20px;">Belum ada data kegiatan bulan ${namaBulan}.</td></tr>
-                </tbody>
-              </table>
-            </div>`;
+          html += '<div class="page">' +
+            '<div class="kop-bulanan">LAPORAN KEGIATAN KETUA RT 04 RW 04<br>KELURAHAN CITAMIANG<br>KECAMATAN CITAMIANG KOTA SUKABUMI<br>BULAN ' + namaBulan + ' TAHUN ' + tahun + '</div>' +
+            '<table><thead><tr><th>NO</th><th>TANGGAL</th><th>URAIAN KEGIATAN</th><th>DOKUMENTASI</th></tr></thead>' +
+            '<tbody><tr><td colspan="4" style="text-align:center; padding:20px;">Belum ada data kegiatan bulan ' + namaBulan + '.</td></tr></tbody></table>' +
+          '</div>';
         } else {
           for (let start = 0; start < dataBulan.length; start += MAKS_BARIS_PER_HALAMAN) {
             const potongan = dataBulan.slice(start, start + MAKS_BARIS_PER_HALAMAN);
@@ -962,47 +954,31 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
             let rows = "";
             potongan.forEach((item, subIdx) => {
               const nomorUrut = start + subIdx + 1;
-              const imgTag = item.foto ? `<img referrerpolicy="no-referrer" src="${formatUrlDrive(item.foto)}">` : `<i>Tidak ada foto</i>`;
+              const imgTag = item.foto ? '<img referrerpolicy="no-referrer" src="' + formatUrlDrive(item.foto) + '">' : '<i>Tidak ada foto</i>';
               const jmlHuruf = (item.uraian || "").length;
               const warnaBadgeHuruf = jmlHuruf > 330 ? "#dc2626" : (jmlHuruf > 280 ? "#d97706" : "#15803d");
-              rows += `
-                <tr>
-                  <td class="col-no">${nomorUrut}</td>
-                  <td class="col-tgl">
-                    ${formatTanggalIndo(item.tanggal)}
-                    <div class="aksi-layar" style="margin-top:6px;">
-                      <button type="button" class="btn-aksi-kecil btn-ubah" onclick="mulaiEdit(${item.originalIndex})">✏️ Edit</button>
-                      <button type="button" class="btn-aksi-kecil btn-hapus" onclick="hapusKegiatan(${item.row})">🗑️ Hapus</button>
-                      <div style="font-family:'Segoe UI',sans-serif; font-size:10px; font-weight:600; color:${warnaBadgeHuruf}; margin-top:3px;">${jmlHuruf} huruf</div>
-                    </div>
-                  </td>
-                  <td class="col-uraian">${item.uraian}</td>
-                  <td class="col-foto">${imgTag}</td>
-                </tr>`;
+              rows += '<tr>' +
+                '<td class="col-no">' + nomorUrut + '</td>' +
+                '<td class="col-tgl">' + formatTanggalIndo(item.tanggal) +
+                  '<div class="aksi-layar" style="margin-top:6px;">' +
+                    '<button type="button" class="btn-aksi-kecil btn-ubah" onclick="mulaiEdit(' + item.originalIndex + ')">✏️ Edit</button>' +
+                    '<button type="button" class="btn-aksi-kecil btn-hapus" onclick="hapusKegiatan(' + item.originalIndex + ')">🗑️ Hapus</button>' +
+                    '<div style="font-family:\'Segoe UI\',sans-serif; font-size:10px; font-weight:600; color:' + warnaBadgeHuruf + '; margin-top:3px;">' + jmlHuruf + ' huruf</div>' +
+                  '</div>' +
+                '</td>' +
+                '<td class="col-uraian">' + item.uraian + '</td>' +
+                '<td class="col-foto">' + imgTag + '</td>' +
+              '</tr>';
             });
 
-            html += `
-              <div class="page">
-                ${isHalamanPertamaBulan ? `
-                  <div class="kop-bulanan">
-                    LAPORAN KEGIATAN KETUA RT 04 RW 04<br>
-                    KELURAHAN CITAMIANG<br>
-                    KECAMATAN CITAMIANG KOTA SUKABUMI<br>
-                    BULAN ${namaBulan} TAHUN ${tahun}
-                  </div>
-                ` : `<div style="text-align:right; font-size:10pt; font-style:italic; margin-bottom:6px; color:#475569;">Lanjutan Laporan Bulan ${namaBulan} ${tahun}</div>`}
-                <table>
-                  <thead>
-                    <tr>
-                      <th>NO</th>
-                      <th>TANGGAL</th>
-                      <th>URAIAN KEGIATAN</th>
-                      <th>DOKUMENTASI</th>
-                    </tr>
-                  </thead>
-                  <tbody>${rows}</tbody>
-                </table>
-              </div>`;
+            const kopHtml = isHalamanPertamaBulan
+              ? '<div class="kop-bulanan">LAPORAN KEGIATAN KETUA RT 04 RW 04<br>KELURAHAN CITAMIANG<br>KECAMATAN CITAMIANG KOTA SUKABUMI<br>BULAN ' + namaBulan + ' TAHUN ' + tahun + '</div>'
+              : '<div style="text-align:right; font-size:10pt; font-style:italic; margin-bottom:6px; color:#475569;">Lanjutan Laporan Bulan ' + namaBulan + ' ' + tahun + '</div>';
+
+            html += '<div class="page">' + kopHtml +
+              '<table><thead><tr><th>NO</th><th>TANGGAL</th><th>URAIAN KEGIATAN</th><th>DOKUMENTASI</th></tr></thead>' +
+              '<tbody>' + rows + '</tbody></table>' +
+            '</div>';
           }
         }
       });
@@ -1012,25 +988,24 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
         penutupHtml = teksPenutup
           .split(/\n+/)
           .filter(p => p.trim() !== "")
-          .map(p => `<p>${p.trim()}</p>`)
+          .map(p => '<p>' + p.trim() + '</p>')
           .join("");
       } else {
-        penutupHtml = `<p style="color:#64748b; font-style:italic; text-indent:0;">(Silakan ketik uraian Kata Penutup pada kolom nomor 5 di atas agar tampil di halaman ini.)</p>`;
+        penutupHtml = '<p style="color:#64748b; font-style:italic; text-indent:0;">(Silakan ketik uraian Kata Penutup pada kolom nomor 5 di atas agar tampil di halaman ini.)</p>';
       }
 
-      html += `
-        <div class="page">
-          <div class="penutup-title">KATA PENUTUP</div>
-          <div class="penutup-body">${penutupHtml}</div>
-          <div class="ttd-box">
-            Citamiang, ${infoTw.akhir} ${tahun}<br>
-            Ketua RT 04 RW 04
-            <div class="ttd-visual">
-              ${cloudTtdUrl ? `<img referrerpolicy="no-referrer" src="${formatUrlDrive(cloudTtdUrl)}" class="img-ttd-gabungan" alt="Tanda Tangan dan Cap">` : ''}
-            </div>
-            <strong><u>${namaKetua}</u></strong>
-          </div>
-        </div>`;
+      const ttdImgHtml = cloudTtdUrl ? '<img referrerpolicy="no-referrer" src="' + formatUrlDrive(cloudTtdUrl) + '" class="img-ttd-gabungan" alt="Tanda Tangan dan Cap">' : '';
+
+      html += '<div class="page">' +
+        '<div class="penutup-title">KATA PENUTUP</div>' +
+        '<div class="penutup-body">' + penutupHtml + '</div>' +
+        '<div class="ttd-box">' +
+          'Citamiang, ' + infoTw.akhir + ' ' + tahun + '<br>' +
+          'Ketua RT 04 RW 04' +
+          '<div class="ttd-visual">' + ttdImgHtml + '</div>' +
+          '<strong><u>' + namaKetua + '</u></strong>' +
+        '</div>' +
+      '</div>';
 
       container.innerHTML = html;
     }
