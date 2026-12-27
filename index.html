@@ -315,14 +315,24 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
               data[i] = 255;
               data[i + 1] = 255;
               data[i + 2] = 255;
-            } else {
-              // Pertahankan warna asli tinta sambil mempertajam kontras tepinya
+                        } else {
+              // Pertahankan warna asli sambil mempertajam kontras
               const faktor = Math.pow(kecerahan / whitePoint, 1.35);
-              data[i] = Math.min(255, Math.round(r * faktor));
-              data[i + 1] = Math.min(255, Math.round(g * faktor));
-              data[i + 2] = Math.min(255, Math.round(b * faktor));
+              let nr = Math.min(255, Math.round(r * faktor));
+              let ng = Math.min(255, Math.round(g * faktor));
+              let nb = Math.min(255, Math.round(b * faktor));
 
-              // Abaikan titik noda kecil di bagian paling bawah kertas
+              // Deteksi khusus tinta pulpen TTD (biru cerah: nilai G & B jauh lebih tinggi dari R)
+              if (b - r > 22 && g >= r) {
+                nr = Math.max(0, Math.round(nr * 0.25));   // Kurangi unsur merah/pudar
+                ng = Math.max(0, Math.round(ng * 0.65));   // Pekatkan warna dasar
+                nb = Math.min(255, Math.round(nb * 1.15)); // Kuatkan tinta biru TTD
+              }
+
+              data[i] = nr;
+              data[i + 1] = ng;
+              data[i + 2] = nb;
+
               if (y < canvas.height * 0.86) {
                 if (x < minX) minX = x;
                 if (x > maxX) maxX = x;
