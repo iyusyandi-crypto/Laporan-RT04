@@ -13,7 +13,6 @@
     .no-print { font-family: 'Segoe UI', sans-serif; max-width: 720px; margin: 0 auto 20px auto; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
     h2.app-title { margin: 0 0 5px 0; color: #1e3a8a; font-size: 20px; }
     .form-group { margin-bottom: 12px; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 4px; color: #334155; }
     input, select, textarea { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; font-size: 14px; font-family: inherit; }
     .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
@@ -76,13 +75,12 @@
     td.col-foto { width: 205px; text-align: center; padding: 4px; }
     td.col-foto img { width: 200px; height: 150px; object-fit: cover; display: block; margin: auto; }
 
-    /* Kata Penutup & Posisi Tanda Tangan + Cap Lurus Berdampingan */
+    /* Kata Penutup & Area Tanda Tangan + Cap Gabungan */
     .penutup-title { text-align: center; font-size: 16pt; font-weight: bold; margin-bottom: 22px; }
     .penutup-body p { text-align: justify; text-indent: 35px; line-height: 1.6; font-size: 12pt; margin-bottom: 14px; }
     .ttd-box { float: right; text-align: center; margin-top: 25px; width: 270px; font-size: 12pt; position: relative; }
-    .ttd-visual { position: relative; height: 90px; margin: 5px auto; display: flex; justify-content: center; align-items: center; width: 100%; }
-    .img-cap { max-height: 68px; max-width: 175px; position: absolute; left: 5px; top: 10px; z-index: 2; transform: rotate(0deg); mix-blend-mode: multiply; opacity: 0.92; }
-    .img-ttd { max-height: 82px; max-width: 165px; position: absolute; right: 5px; top: 5px; z-index: 1; mix-blend-mode: multiply; }
+    .ttd-visual { height: 95px; margin: 5px auto; display: flex; justify-content: center; align-items: center; width: 100%; }
+    .img-ttd-gabungan { max-height: 92px; max-width: 255px; object-fit: contain; mix-blend-mode: multiply; }
 
     @media print {
       html, body {
@@ -171,7 +169,7 @@
     <button type="button" class="btn-batal" id="btnBatalEdit" onclick="batalEdit()" style="display:none;">Batal Edit</button>
   </div>
 
-  <!-- Kolom Kata Penutup Manual & Pengaturan TTD -->
+  <!-- Kolom Kata Penutup Manual & Pengaturan TTD + Cap Gabungan -->
   <div class="ttd-setting">
     <div class="form-group">
       <label>5. Uraian Kata Penutup (Isi Manual — Tekan Enter untuk Paragraf Baru)</label>
@@ -188,15 +186,9 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
       <label>6. Nama Ketua RT 04 RW 04</label>
       <input type="text" id="inputKetua" value="IYUS YANDI" oninput="simpanNamaKetua()">
     </div>
-    <div class="grid-2">
-      <div>
-        <label>7. Upload Foto Tanda Tangan</label>
-        <input type="file" id="uploadTtd" accept="image/*" onchange="prosesTtdCap('ttd', this)">
-      </div>
-      <div>
-        <label>8. Upload Foto Cap Stempel RT</label>
-        <input type="file" id="uploadCap" accept="image/*" onchange="prosesTtdCap('cap', this)">
-      </div>
+    <div>
+      <label>7. Upload Foto Gabungan Tanda Tangan & Cap Stempel (Otomatis Dicerahkan & Dipertajam)</label>
+      <input type="file" id="uploadTtd" accept="image/*" onchange="prosesTtdCapGabungan(this)">
     </div>
     <div class="status-cloud" id="statusTtdCap">☁️ Tersinkronisasi dengan Google Drive (muncul di semua perangkat)</div>
   </div>
@@ -230,7 +222,6 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
   let barisSedangDiedit = null;
   let tanggalDipilihManual = false;
   let cloudTtdUrl = localStorage.getItem('img_ttd_rt04') || "";
-  let cloudCapUrl = localStorage.getItem('img_cap_rt04') || "";
 
   const inputTglEl = document.getElementById('inputTanggal');
   inputTglEl.valueAsDate = new Date();
@@ -274,11 +265,11 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
     }
   }
 
-  function prosesTtdCap(jenis, inputEl) {
+  function prosesTtdCapGabungan(inputEl) {
     const file = inputEl.files[0];
     if (!file) return;
     const statusEl = document.getElementById('statusTtdCap');
-    statusEl.innerText = `⏳ Memproses & mengunggah ${jenis === 'ttd' ? 'tanda tangan' : 'cap stempel'} ke Google Drive...`;
+    statusEl.innerText = "⏳ Menyesuaikan kecerahan, ketajaman, & mengunggah ke Google Drive...";
 
     const reader = new FileReader();
     reader.onload = function(e) {
@@ -287,74 +278,42 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
       img.onload = function() {
         const canvas = document.createElement('canvas');
         const ctx = canvas.getContext('2d');
-        const perluPutar = img.height > img.width;
-        canvas.width = perluPutar ? img.height : img.width;
-        canvas.height = perluPutar ? img.width : img.height;
-
-        if (perluPutar) {
-          ctx.translate(canvas.width / 2, canvas.height / 2);
-          ctx.rotate(-90 * Math.PI / 180);
-          ctx.drawImage(img, -img.width / 2, -img.height / 2);
-        } else {
-          ctx.drawImage(img, 0, 0);
-        }
+        canvas.width = img.width;
+        canvas.height = img.height;
+        ctx.drawImage(img, 0, 0);
 
         const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
         const data = imgData.data;
-        let minX = canvas.width, minY = canvas.height, maxX = 0, maxY = 0;
 
-        for (let y = 0; y < canvas.height; y++) {
-          for (let x = 0; x < canvas.width; x++) {
-            const i = (y * canvas.width + x) * 4;
-            const r = data[i], g = data[i + 1], b = data[i + 2];
-            const kecerahan = (r + g + b) / 3;
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i], g = data[i + 1], b = data[i + 2];
+          const kecerahan = (r + g + b) / 3;
 
-            if (kecerahan > 155) {
-              data[i + 3] = 0;
-            } else {
-              data[i] = Math.max(0, r - 40);
-              data[i + 1] = Math.max(0, g - 40);
-              data[i + 2] = Math.max(0, b - 20);
-              if (x < minX) minX = x;
-              if (x > maxX) maxX = x;
-              if (y < minY) minY = y;
-              if (y > maxY) maxY = y;
-            }
+          if (kecerahan > 130) {
+            data[i] = 255;
+            data[i + 1] = 255;
+            data[i + 2] = 255;
+          } else {
+            data[i] = Math.max(0, r * 0.72);
+            data[i + 1] = Math.max(0, g * 0.72);
+            data[i + 2] = Math.max(0, b * 0.85);
           }
         }
         ctx.putImageData(imgData, 0, 0);
 
-        let finalBase64 = "";
-        if (maxX > minX && maxY > minY) {
-          const pad = 10;
-          const cropW = Math.min(canvas.width, maxX - minX + pad * 2);
-          const cropH = Math.min(canvas.height, maxY - minY + pad * 2);
-          const cropCanvas = document.createElement('canvas');
-          cropCanvas.width = cropW;
-          cropCanvas.height = cropH;
-          cropCanvas.getContext('2d').drawImage(
-            canvas,
-            Math.max(0, minX - pad), Math.max(0, minY - pad), cropW, cropH,
-            0, 0, cropW, cropH
-          );
-          finalBase64 = cropCanvas.toDataURL('image/png');
-        } else {
-          finalBase64 = canvas.toDataURL('image/png');
-        }
-
-        localStorage.setItem('img_' + jenis + '_rt04', finalBase64);
-        if (jenis === 'ttd') cloudTtdUrl = finalBase64;
-        if (jenis === 'cap') cloudCapUrl = finalBase64;
+        const finalBase64 = canvas.toDataURL('image/png');
+        localStorage.setItem('img_ttd_rt04', finalBase64);
+        cloudTtdUrl = finalBase64;
         renderLaporan();
 
         fetch(SCRIPT_URL, {
           method: "POST",
-          body: JSON.stringify({ action: "saveTtdCap", jenis: jenis, imageBase64: finalBase64 })
+          body: JSON.stringify({ action: "saveTtdCap", jenis: "ttd", imageBase64: finalBase64 })
         })
         .then(res => res.json())
         .then(res => {
           if (res.status === "sukses") {
-            statusEl.innerText = `✅ ${jenis === 'ttd' ? 'Tanda tangan' : 'Cap stempel'} tersimpan permanen di Google Drive!`;
+            statusEl.innerText = "✅ Foto Tanda Tangan & Cap tersimpan permanen di Google Drive!";
           }
         })
         .catch(() => {
@@ -627,10 +586,6 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
           cloudTtdUrl = res.ttd;
           localStorage.setItem('img_ttd_rt04', res.ttd);
         }
-        if (res.cap) {
-          cloudCapUrl = res.cap;
-          localStorage.setItem('img_cap_rt04', res.cap);
-        }
         renderLaporan();
       });
   }
@@ -759,8 +714,7 @@ Demikian Laporan Kegiatan Ketua RT 04/04 Kelurahan Citamiang Kecamatan Citamiang
           Citamiang, ${infoTw.akhir} ${tahun}<br>
           Ketua RT 04 RW 04
           <div class="ttd-visual">
-            ${cloudCapUrl ? `<img referrerpolicy="no-referrer" src="${formatUrlDrive(cloudCapUrl)}" class="img-cap" alt="Cap RT">` : ''}
-            ${cloudTtdUrl ? `<img referrerpolicy="no-referrer" src="${formatUrlDrive(cloudTtdUrl)}" class="img-ttd" alt="Tanda Tangan">` : ''}
+            ${cloudTtdUrl ? `<img referrerpolicy="no-referrer" src="${formatUrlDrive(cloudTtdUrl)}" class="img-ttd-gabungan" alt="Tanda Tangan dan Cap">` : ''}
           </div>
           <strong><u>${namaKetua}</u></strong>
         </div>
