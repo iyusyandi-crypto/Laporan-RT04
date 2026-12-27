@@ -480,12 +480,12 @@ async function updatePreviewFoto() {
             });
     }
 function formatUrlDrive(url) {
-    if (!url) return "";
-    const match = url.match(/[-\w]{25,}/);
-    if (url.includes("google.com") && match) {
-        return `https://google.com{match[0]}&sz=w1000`;
-    }
-    return url;
+  if (!url) return "";
+  const match = url.match(/[-\w]{25,}/);
+  if (url.includes("google.com") && match) {
+    return "https://google.com" + match[0] + "&sz=w1000";
+  }
+  return url;
 }
    function renderLaporan() {
         const tw = parseInt(document.getElementById('pilihTriwulan').value);
